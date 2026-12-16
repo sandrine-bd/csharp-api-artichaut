@@ -10,7 +10,7 @@ class Program
         using HttpClient httpClient = new HttpClient() { Timeout = TimeSpan.FromSeconds(10), BaseAddress = new Uri("http://localhost:8080/api/") };
         ApiClient apiClient = new ApiClient(httpClient);
 
-        ApiResult<RoomTypeDto[]> result = await apiClient.GetAsync<RoomTypeDto[]>("api/room-types");
+        ApiResult<RoomTypeDto[]> result = await apiClient.GetAsync<RoomTypeDto[]>("room-types");
 
         if (result.Value is null)
         {
