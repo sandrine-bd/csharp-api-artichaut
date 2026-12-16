@@ -32,6 +32,7 @@ class Program
         
         // all rooms
         ApiResult<List<RoomsResponse>> rooms = await apiClient.GetAsync<List<RoomsResponse>>("rooms");
+        
         if (rooms.Value is null)
         {
             string details = string.IsNullOrWhiteSpace(rooms.Message) ? "" : $", {rooms.Message}";
@@ -48,6 +49,7 @@ class Program
         // all bookings
         var bookingsService = new BookingsService(apiClient);
         ApiResult<List<BookingsResponse>> bookings = await bookingsService.GetAllBookingsAsync();
+        
         if (bookings.Value is null)
         {
             string details = string.IsNullOrWhiteSpace(bookings.Message) ? "" : $", {bookings.Message}";
@@ -60,6 +62,25 @@ class Program
         {
             Console.WriteLine($"#{b.Id}; room {b.RoomId}; from/to {b.StartDate:dd/MM/yyyy} → {b.EndDate:dd/MM/yyyy}; status - {b.Status}");
         }
+        
+        // bookings by given period 
+        DateTime start = new DateTime(2026, 05, 16);   
+        DateTime end   = new DateTime(2026, 05, 17);
+        ApiResult<List<BookingsResponse>> bookingsByPeriod = await bookingsService.GetBookingsByGivenPeriod(start, end);
+        
+        if (bookingsByPeriod.Value is null)
+        {
+            string details = string.IsNullOrWhiteSpace(bookingsByPeriod.Message) ? "" : $", {bookingsByPeriod.Message}";
+            Console.WriteLine($"API error: {bookingsByPeriod.Error}{details}");
+            return 1;
+        }
+        
+        Console.WriteLine("\n \n \n ---------------- Bookings by period ----------------");
+        foreach (BookingsResponse b in bookingsByPeriod.Value)
+        {
+            Console.WriteLine($"#{b.Id}; room {b.RoomId}; from/to {b.StartDate:dd/MM/yyyy} → {b.EndDate:dd/MM/yyyy}; status - {b.Status}");
+        }
+        
         
         return 0;
         
