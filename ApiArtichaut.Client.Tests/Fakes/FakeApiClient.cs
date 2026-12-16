@@ -17,4 +17,15 @@ public class FakeApiClient(object? value, ApiError error = ApiError.None) : IApi
         LastUrl = url;
         return Task.FromResult(new ApiResult<T>((T?)value, error));
     }
+
+    public Task<ApiResult<TResponse>> PostAsync<TResponse>(string url, object body) where TResponse : class
+    {
+        LastUrl = url;
+        return Task.FromResult(new ApiResult<TResponse>((TResponse?)value, error));
+    }
+
+    public void SetBearerToken(string token)
+    {
+        // Nothing to send: the fake never calls the API
+    }
 }

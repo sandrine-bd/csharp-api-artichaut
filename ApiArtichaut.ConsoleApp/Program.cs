@@ -14,8 +14,9 @@ class Program
 
         if (result.Value is null)
         {
-            Console.WriteLine($"API error: {result.Error}");
-            return (int)result.Error;
+            string details = string.IsNullOrWhiteSpace(result.Message) ? "" : $", {result.Message}";
+            Console.WriteLine($"API error: {result.Error}{details}");
+            return 1;
         }
 
         foreach (RoomTypeDto roomTypeDto in result.Value)

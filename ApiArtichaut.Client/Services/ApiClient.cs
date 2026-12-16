@@ -10,11 +10,11 @@ namespace ApiArtichaut.Client.Services;
 /// </summary>
 public class ApiClient : IApiClient
 {
+    private readonly HttpClient _httpClient;
+
     /// <summary>
     /// Creates a client that uses the given <see cref="HttpClient"/>.
     /// </summary>
-    private readonly HttpClient _httpClient;
-
     public ApiClient(HttpClient httpClient)
     {
         _httpClient = httpClient;
@@ -25,29 +25,23 @@ public class ApiClient : IApiClient
     {
         try
         {
-            string json = await _httpClient.GetStringAsync(url); // download the JSON
-            if (string.IsNullOrWhiteSpace(json))
+            using HttpResponseMessage response = await _httpClient.GetAsync(url);
+            string json = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
             {
-                return ApiResult<T>.Failure(ApiError.EmptyResponse);
+                return ApiResult<T>.Failure(ToApiError(response.StatusCode), json);
             }
-
-            T? value = JsonConvert.DeserializeObject<T>(json); // convert it to a C# object
-            return value is null
-                ? ApiResult<T>.Failure(ApiError.InvalidResponse)
-                : ApiResult<T>.Success(value);
+            
+            return Deserialize<T>(json);
         }
         // Convert exceptions into error codes
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
-            // No network, HTTP error status (404, 500...) or timeout
+            // No network or timeout
             return ApiResult<T>.Failure(ApiError.Network);
         }
-        catch (JsonException)
-        {
-            return ApiResult<T>.Failure(ApiError.InvalidResponse);
-        }
     }
-    
+
     /// <inheritdoc />
     public async Task<ApiResult<TResponse>> PostAsync<TResponse>(string url, object body) where TResponse : class
     {
@@ -57,14 +51,18 @@ public class ApiClient : IApiClient
                 JsonConvert.SerializeObject(body), Encoding.UTF8, "application/json");
 
             using HttpResponseMessage response = await _httpClient.PostAsync(url, content);
-            response.EnsureSuccessStatusCode(); // throws HttpRequestException on 4xx/5xx
-
             string json = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                return ApiResult<TResponse>.Failure(ToApiError(response.StatusCode), json);
+            }
+
             return Deserialize<TResponse>(json);
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
-            return ApiResult<TResponse>.Failure(ToError(e));
+            // No network or timeout
+            return ApiResult<TResponse>.Failure(ApiError.Network);
         }
     }
 
@@ -95,8 +93,14 @@ public class ApiClient : IApiClient
         }
     }
 
-    private static ApiError ToError(Exception e) =>
-        e is HttpRequestException { StatusCode: HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden }
-            ? ApiError.Unauthorized
-            : ApiError.Network; 
+    private static ApiError ToApiError(HttpStatusCode status) => status switch
+    {
+        HttpStatusCode.BadRequest => ApiError.BadRequest,
+        HttpStatusCode.Unauthorized => ApiError.Unauthorized,
+        HttpStatusCode.Forbidden => ApiError.Forbidden,
+        HttpStatusCode.NotFound => ApiError.NotFound,
+        HttpStatusCode.Conflict => ApiError.Conflict,
+        >= HttpStatusCode.InternalServerError => ApiError.ServerError, // covers code 500 and above
+        _ => ApiError.Unknown
+    };
 }
