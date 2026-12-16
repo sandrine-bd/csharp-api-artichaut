@@ -1,5 +1,5 @@
 <Solution>
   <Project Path="ApiArtichaut.Client.Tests/ApiArtichaut.Client.Tests.csproj" />
   <Project Path="ApiArtichaut.Client/ApiArtichaut.Client.csproj" />
-  <Project Path="ApiArtichaut/ApiArtichaut.csproj" />
+  <Project Path="ApiArtichaut.ConsoleApp\ApiArtichaut.ConsoleApp.csproj" />
 </Solution>

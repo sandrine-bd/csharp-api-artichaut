@@ -1,4 +1,4 @@
-﻿namespace ApiArtichaut;
+﻿namespace ApiArtichaut.ConsoleApp;
 
 class Program
 {
