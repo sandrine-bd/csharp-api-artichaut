@@ -1,5 +1,6 @@
-﻿using ApiArtichaut.Client.Dtos;
+using ApiArtichaut.Client.Dtos;
 using ApiArtichaut.Client.Services;
+using ApiArtichaut.Dtos;
 
 namespace ApiArtichaut.ConsoleApp;
 
@@ -9,20 +10,37 @@ class Program
     {
         using HttpClient httpClient = new HttpClient() { Timeout = TimeSpan.FromSeconds(10), BaseAddress = new Uri("http://localhost:8080/") };
         ApiClient apiClient = new ApiClient(httpClient);
+        AuthService authService = new AuthService(apiClient);
 
-        ApiResult<RoomTypeDto[]> result = await apiClient.GetAsync<RoomTypeDto[]>("api/room-types");
+        Console.Write("Email: ");
+        string email = Console.ReadLine() ?? "";
+        Console.Write("Password: ");
+        string password = Console.ReadLine() ?? "";
 
-        if (result.Value is null)
+        ApiResult<LoginResponseDto> login = await authService.LoginAsync(email, password);
+        if (login.Value is null)
         {
-            string details = string.IsNullOrWhiteSpace(result.Message) ? "" : $", {result.Message}";
-            Console.WriteLine($"API error: {result.Error}{details}");
+            PrintError(login.Error, login.Message);
             return 1;
         }
 
-        foreach (RoomTypeDto roomTypeDto in result.Value)
+        Console.WriteLine($"Logged in as {login.Value.Role}");
+
+        // Requires a token: the API client sends it since the login
+        ApiResult<List<RoomsResponse>> rooms = await apiClient.GetAsync<List<RoomsResponse>>("api/rooms");
+        if (rooms.Value is null)
         {
-            Console.WriteLine($"{roomTypeDto.Id} : {roomTypeDto.Title}");
+            PrintError(rooms.Error, rooms.Message);
+            return 1;
         }
+
+        Console.WriteLine($"Rooms: {rooms.Value.Count}");
         return 0;
+    }
+
+    private static void PrintError(ApiError error, string? message)
+    {
+        string details = string.IsNullOrWhiteSpace(message) ? "" : $", {message}";
+        Console.WriteLine($"API error: {error}{details}");
     }
 }
