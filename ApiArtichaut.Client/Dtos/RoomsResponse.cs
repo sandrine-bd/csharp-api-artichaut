@@ -1,5 +1,4 @@
 using Newtonsoft.Json;
-using ApiArtichaut.Dtos;
 
 namespace ApiArtichaut.Dtos;
 
