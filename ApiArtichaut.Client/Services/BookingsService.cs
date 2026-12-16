@@ -6,24 +6,24 @@ namespace ApiArtichaut.Client.Services;
 
 public class BookingsService
 {
-    // replace later with shared url
-    private static readonly HttpClient sharedClient = new()
-    {
-        BaseAddress = new Uri("http://localhost:8080/"),
-        Timeout = TimeSpan.FromSeconds(10)
-    };
+    private readonly IApiClient _api;
+
+    public BookingsService(IApiClient api) => _api = api;
     
-    public async Task<BookingsResponse?> GetBookingsByGivenPeriod(double startDate, double endDate)
+    /// <summary>Gets every booking from the API.</summary>
+    public Task<ApiResult<List<BookingsResponse>>> GetAllBookingsAsync() =>
+        _api.GetAsync<List<BookingsResponse>>("bookings");
+
+    /// <summary>Gets the bookings that overlap the period [startDate, endDate).</summary>
+    public async Task<ApiResult<List<BookingsResponse>>> GetBookingsByGivenPeriod(DateTime startDate, DateTime endDate)
     {
-        string start = startDate.ToString(CultureInfo.InvariantCulture);
-        string end = endDate.ToString(CultureInfo.InvariantCulture);
+        var result = await GetAllBookingsAsync();
+        if (!result.IsSuccess) return result;
 
-        using HttpResponseMessage response = await sharedClient.GetAsync($"");
+        var bookingsInPeriod = result.Value!
+            .Where(b => b.StartDate < endDate && b.EndDate > startDate)
+            .ToList();
 
-        response.EnsureSuccessStatusCode();
-
-        string jsonResponse = await response.Content.ReadAsStringAsync();
-
-        return JsonConvert.DeserializeObject<BookingsResponse>(jsonResponse);
+        return ApiResult<List<BookingsResponse>>.Success(bookingsInPeriod);
     }
 }

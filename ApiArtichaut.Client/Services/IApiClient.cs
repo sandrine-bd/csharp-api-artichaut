@@ -13,4 +13,9 @@ public interface IApiClient
     /// <param name="url">The URL to request.</param>
     /// <returns>The deserialized value, or an error code if the request failed.</returns>
     Task<ApiResult<T>> GetAsync<T>(string url) where T : class;
+    
+    Task<ApiResult<TResponse>> PostAsync<TResponse>(string url, object body) where TResponse : class;
+
+    void SetBearerToken(string token);
+
 }

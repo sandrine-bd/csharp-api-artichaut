@@ -8,7 +8,8 @@ public enum ApiError
     None = 0,
     Network = 1,
     EmptyResponse = 2,
-    InvalidResponse = 3
+    InvalidResponse = 3,
+    Unauthorized = 4
 }
 
 /// <summary>
@@ -21,8 +22,14 @@ public record ApiResult<T>(T? Value, ApiError Error) where T : class
     /// Creates a successful result containing the given value.
     /// </summary>
     public static ApiResult<T> Success(T value) => new(value, ApiError.None);
+    
     /// <summary>
     /// Creates a failed result containing the given error.
     /// </summary>
     public static ApiResult<T> Failure(ApiError error) => new(null, error);
+    
+    /// <summary>
+    /// True when the call succeeded (no error).
+    /// </summary>
+    public bool IsSuccess => Error == ApiError.None;
 }
