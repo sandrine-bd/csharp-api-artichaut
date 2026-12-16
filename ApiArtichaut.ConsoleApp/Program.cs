@@ -15,7 +15,7 @@ class Program
         if (result.Value is null)
         {
             string details = string.IsNullOrWhiteSpace(result.Message) ? "" : $", {result.Message}";
-            Console.WriteLine($"API error: {result.Error} {details}");
+            Console.WriteLine($"API error: {result.Error}{details}");
             return 1;
         }
 
