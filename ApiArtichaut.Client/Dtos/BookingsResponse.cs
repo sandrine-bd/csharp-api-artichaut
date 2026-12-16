@@ -14,10 +14,10 @@ public class BookingsResponse
     public int RoomId { get; set; }
 
     [JsonProperty("startDate")]
-    public string StartDate { get; set; }
+    public DateTime StartDate { get; set; }
 
     [JsonProperty("endDate")]
-    public string EndDate { get; set; }
+    public DateTime EndDate { get; set; }
 
     [JsonProperty("roomTypeName")]
     public string RoomTypeName { get; set; }

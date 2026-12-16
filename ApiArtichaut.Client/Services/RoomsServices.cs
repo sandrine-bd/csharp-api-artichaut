@@ -6,24 +6,43 @@ namespace ApiArtichaut.Client.Services;
 
 public class RoomsServices
 {
-    // replace later with shared url
-    private static readonly HttpClient sharedClient = new()
-    {
-        BaseAddress = new Uri("http://localhost:8080/"),
-        Timeout = TimeSpan.FromSeconds(10)
-    };
+    private readonly IApiClient _api;
     
-    public async Task<RoomsResponse?> GetRoomsByGivenPeriod(double startDate, double endDate)
+    private readonly BookingsService _bookings;
+
+    public RoomsServices(IApiClient api, BookingsService bookings)
     {
-        string start = startDate.ToString(CultureInfo.InvariantCulture);
-        string end = endDate.ToString(CultureInfo.InvariantCulture);
+        _api = api;
+        _bookings = bookings;
+    }
+    
+    // <summary>Gets every room from the API.</summary>
+    public Task<ApiResult<List<RoomsResponse>>> GetAllRoomsAsync() =>
+        _api.GetAsync<List<RoomsResponse>>("rooms");
 
-        using HttpResponseMessage response = await sharedClient.GetAsync($"");
+    /// <summary>Gets the rooms that are free for the whole period [startDate, endDate).</summary>
+    public async Task<ApiResult<List<RoomsResponse>>> GetRoomsByGivenPeriod(DateTime startDate, DateTime endDate)
+    {
+        // 1. All rooms
+        var roomsResult = await GetAllRoomsAsync();
+        if (!roomsResult.IsSuccess) return roomsResult;
 
-        response.EnsureSuccessStatusCode();
+        // 2. Bookings that overlap the period
+        var bookingsResult = await _bookings.GetBookingsByGivenPeriod(startDate, endDate);
+        if (!bookingsResult.IsSuccess)
+            return ApiResult<List<RoomsResponse>>.Failure(bookingsResult.Error);
 
-        string jsonResponse = await response.Content.ReadAsStringAsync();
+        // 3. IDs of rooms already taken in that period
+        var bookedRoomIds = bookingsResult.Value!
+            .Where(b => b.Status != "cancelled")
+            .Select(b => b.RoomId)
+            .ToHashSet();
 
-        return JsonConvert.DeserializeObject<RoomsResponse>(jsonResponse);
+        // 4. Keep rooms that are in service and not booked
+        var freeRooms = roomsResult.Value!
+            .Where(r => r.Available && !bookedRoomIds.Contains(r.Id))
+            .ToList();
+
+        return ApiResult<List<RoomsResponse>>.Success(freeRooms);
     }
 }

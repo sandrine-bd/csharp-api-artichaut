@@ -32,4 +32,9 @@ public record ApiResult<T>(T? Value, ApiError Error, string? Message = null) whe
     /// Creates a failed result containing the given error.
     /// </summary>
     public static ApiResult<T> Failure(ApiError error, string? message = null) => new(null, error, message);
+
+    /// <summary>
+    /// True when the call succeeded (no error).
+    /// </summary>
+    public bool IsSuccess => Error == ApiError.None;
 }

@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Headers;
+using System.Text;
 using Newtonsoft.Json;
 
 namespace ApiArtichaut.Client.Services;
@@ -30,21 +32,60 @@ public class ApiClient : IApiClient
                 return ApiResult<T>.Failure(ToApiError(response.StatusCode), json);
             }
             
-            if (string.IsNullOrWhiteSpace(json))
-            {
-                return ApiResult<T>.Failure(ApiError.EmptyResponse);
-            }
-
-            T? value = JsonConvert.DeserializeObject<T>(json); // convert it to a C# object
-            return value is null
-                ? ApiResult<T>.Failure(ApiError.InvalidResponse)
-                : ApiResult<T>.Success(value);
+            return Deserialize<T>(json);
         }
         // Convert exceptions into error codes
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
         {
             // No network or timeout
             return ApiResult<T>.Failure(ApiError.Network);
+        }
+    }
+
+    /// <inheritdoc />
+    public async Task<ApiResult<TResponse>> PostAsync<TResponse>(string url, object body) where TResponse : class
+    {
+        try
+        {
+            var content = new StringContent(
+                JsonConvert.SerializeObject(body), Encoding.UTF8, "application/json");
+
+            using HttpResponseMessage response = await _httpClient.PostAsync(url, content);
+            string json = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                return ApiResult<TResponse>.Failure(ToApiError(response.StatusCode), json);
+            }
+
+            return Deserialize<TResponse>(json);
+        }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+        {
+            // No network or timeout
+            return ApiResult<TResponse>.Failure(ApiError.Network);
+        }
+    }
+
+    /// <inheritdoc />
+    public void SetBearerToken(string token)
+    {
+        // Sent automatically with every following request
+        _httpClient.DefaultRequestHeaders.Authorization =
+            new AuthenticationHeaderValue("Bearer", token);
+    }
+
+    // Shared by GET and POST
+    private static ApiResult<T> Deserialize<T>(string json) where T : class
+    {
+        if (string.IsNullOrWhiteSpace(json))
+            return ApiResult<T>.Failure(ApiError.EmptyResponse);
+
+        try
+        {
+            T? value = JsonConvert.DeserializeObject<T>(json);
+            return value is null
+                ? ApiResult<T>.Failure(ApiError.InvalidResponse)
+                : ApiResult<T>.Success(value);
         }
         catch (JsonException)
         {
