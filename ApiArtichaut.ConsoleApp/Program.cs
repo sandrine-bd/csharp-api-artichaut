@@ -8,7 +8,7 @@ class Program
 {
     static async Task<int> Main(string[] args)
     {
-        using HttpClient httpClient = new HttpClient() { Timeout = TimeSpan.FromSeconds(10), BaseAddress = new Uri("http://localhost:8080/") };
+        using HttpClient httpClient = new HttpClient() { Timeout = TimeSpan.FromSeconds(10), BaseAddress = new Uri("http://localhost:8080/api/") };
         ApiClient apiClient = new ApiClient(httpClient);
         AuthService authService = new AuthService(apiClient);
 
@@ -17,6 +17,7 @@ class Program
         Console.Write("Password: ");
         string password = Console.ReadLine() ?? "";
 
+        // On success, the API client sends the token with every following request
         ApiResult<LoginResponseDto> login = await authService.LoginAsync(email, password);
         if (login.Value is null)
         {
@@ -26,15 +27,49 @@ class Program
 
         Console.WriteLine($"Logged in as {login.Value.Role}");
 
-        // Requires a token: the API client sends it since the login
-        ApiResult<List<RoomsResponse>> rooms = await apiClient.GetAsync<List<RoomsResponse>>("api/rooms");
+        // all room types
+        ApiResult<RoomTypeDto[]> result = await apiClient.GetAsync<RoomTypeDto[]>("room-types");
+        if (result.Value is null)
+        {
+            PrintError(result.Error, result.Message);
+            return 1;
+        }
+
+        Console.WriteLine("\n---------------- Room types ----------------");
+        foreach (RoomTypeDto roomTypeDto in result.Value)
+        {
+            Console.WriteLine($"{roomTypeDto.Id} : {roomTypeDto.Title}");
+        }
+
+        // all rooms
+        ApiResult<List<RoomsResponse>> rooms = await apiClient.GetAsync<List<RoomsResponse>>("rooms");
         if (rooms.Value is null)
         {
             PrintError(rooms.Error, rooms.Message);
             return 1;
         }
 
-        Console.WriteLine($"Rooms: {rooms.Value.Count}");
+        Console.WriteLine("\n---------------- Rooms ----------------");
+        foreach (RoomsResponse r in rooms.Value)
+        {
+            Console.WriteLine($"Room {r.Number}; id {r.Id}; type {r.TypeId}; capacity {r.Capacity} people; price {r.Price}€");
+        }
+
+        // all bookings
+        var bookingsService = new BookingsService(apiClient);
+        ApiResult<List<BookingsResponse>> bookings = await bookingsService.GetAllBookingsAsync();
+        if (bookings.Value is null)
+        {
+            PrintError(bookings.Error, bookings.Message);
+            return 1;
+        }
+
+        Console.WriteLine("\n---------------- Bookings ----------------");
+        foreach (BookingsResponse b in bookings.Value)
+        {
+            Console.WriteLine($"#{b.Id}; room {b.RoomId}; from/to {b.StartDate:dd/MM/yyyy} → {b.EndDate:dd/MM/yyyy}; status - {b.Status}");
+        }
+
         return 0;
     }
 

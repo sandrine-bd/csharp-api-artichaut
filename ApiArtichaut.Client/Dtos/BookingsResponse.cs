@@ -53,7 +53,7 @@ public class BookingsResponse
     public DateTime CreatedAt { get; set; }
 
     [JsonProperty("updatedAt")]
-    public DateTime UpdatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
 }
 
 public class Service

@@ -19,7 +19,7 @@ public class AuthService
     /// </summary>
     public async Task<ApiResult<LoginResponseDto>> LoginAsync(string email, string password)
     {
-        string url = "api/auth/login";
+        string url = "auth/login";
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
         {
             return ApiResult<LoginResponseDto>.Failure(ApiError.BadRequest, "Email or password missing");
