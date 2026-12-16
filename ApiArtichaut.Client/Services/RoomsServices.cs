@@ -13,7 +13,7 @@ public class RoomsServices
         Timeout = TimeSpan.FromSeconds(10)
     };
     
-    public async Task<RoomsResponse?> GetBookingsByGivenPeriod(double startDate, double endDate)
+    public async Task<RoomsResponse?> GetRoomsByGivenPeriod(double startDate, double endDate)
     {
         string start = startDate.ToString(CultureInfo.InvariantCulture);
         string end = endDate.ToString(CultureInfo.InvariantCulture);
