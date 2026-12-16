@@ -4,13 +4,13 @@ using Newtonsoft.Json;
 
 namespace ApiArtichaut.Client.Services;
 
-public class RoomsServices
+public class RoomsService
 {
     private readonly IApiClient _api;
     
     private readonly BookingsService _bookings;
 
-    public RoomsServices(IApiClient api, BookingsService bookings)
+    public RoomsService(IApiClient api, BookingsService bookings)
     {
         _api = api;
         _bookings = bookings;
