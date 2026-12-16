@@ -70,6 +70,22 @@ class Program
             Console.WriteLine($"#{b.Id}; room {b.RoomId}; from/to {b.StartDate:dd/MM/yyyy} → {b.EndDate:dd/MM/yyyy}; status - {b.Status}");
         }
 
+        // bookings by given period
+        DateTime start = new DateTime(2026, 05, 16);
+        DateTime end = new DateTime(2026, 05, 17);
+        ApiResult<List<BookingsResponse>> bookingsByPeriod = await bookingsService.GetBookingsByGivenPeriod(start, end);
+        if (bookingsByPeriod.Value is null)
+        {
+            PrintError(bookingsByPeriod.Error, bookingsByPeriod.Message);
+            return 1;
+        }
+
+        Console.WriteLine("\n---------------- Bookings by period ----------------");
+        foreach (BookingsResponse b in bookingsByPeriod.Value)
+        {
+            Console.WriteLine($"#{b.Id}; room {b.RoomId}; from/to {b.StartDate:dd/MM/yyyy} → {b.EndDate:dd/MM/yyyy}; status - {b.Status}");
+        }
+
         return 0;
     }
 
