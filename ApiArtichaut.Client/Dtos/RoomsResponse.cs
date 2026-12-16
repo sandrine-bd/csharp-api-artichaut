@@ -1,4 +1,5 @@
 using Newtonsoft.Json;
+using ApiArtichaut.Dtos;
 
 namespace ApiArtichaut.Dtos;
 
@@ -29,5 +30,5 @@ public class RoomsResponse
     public DateTime CreatedAt { get; set; }
 
     [JsonProperty("updatedAt")]
-    public DateTime UpdatedAt { get; set; }
+    public DateTime? UpdatedAt { get; set; }
 }
