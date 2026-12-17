@@ -38,12 +38,14 @@ class Program
             Console.Write("\n3. Print rooms by given period");
             Console.Write("\n4. Print all bookings");
             Console.Write("\n5. Print bookings by given period");
+            Console.Write("\n6. Create a booking");
             Console.Write("\nType number: ");
             string input = Console.ReadLine() ?? "";
 
             if (!int.TryParse(input, out int choice))
             {
                 Console.WriteLine("Please enter a number.");
+                continue;
             }
             
             switch (choice)
@@ -69,6 +71,12 @@ class Program
                     Console.WriteLine("Ex. 16/05/2026 - 17/05/2026 ");
                     var (start, end) = ReadPeriod();
                     await PrintBookingsByGivenPeriod(apiClient, start, end);
+                    break;
+                }
+                case 6:
+                {
+                    var (start, end) = ReadPeriod();
+                    await CreateBooking(apiClient, email, start, end);
                     break;
                 }
                 case 0:
@@ -191,6 +199,35 @@ class Program
         {
             Console.WriteLine($"#{b.Id}; room {b.RoomId}; from/to {b.StartDate:dd/MM/yyyy} → {b.EndDate:dd/MM/yyyy}; status - {b.Status}");
         }
+        return true;
+    }
+    
+    // create a booking
+    private static async Task<bool> CreateBooking(ApiClient apiClient, string email, DateTime start, DateTime end)
+    {
+        var bookingsService = new BookingsService(apiClient);
+
+        BookingRequestDto request = new BookingRequestDto
+        {
+            StartDate = DateOnly.FromDateTime(start),
+            EndDate = DateOnly.FromDateTime(end),
+            GuestCount = 2,
+            RoomTypeId = 1,
+            FirstName = "Sandrine",
+            LastName = "Barrucand",
+            Email = email,
+            Birthdate = new DateOnly(1990, 1, 1)
+        };
+        
+        ApiResult<BookingsResponse> booking = await bookingsService.CreateBookingAsync(request);
+
+        if (booking.Value is null)
+        {
+            PrintError(booking.Error, booking.Message);
+            return false;
+        }
+        
+        Console.WriteLine($"Booking #{booking.Value.Id}; room: {booking.Value.RoomId}; price: {booking.Value.Price}€; status: {booking.Value.Status}");
         return true;
     }
     
