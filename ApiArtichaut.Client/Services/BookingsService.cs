@@ -1,4 +1,5 @@
 using System.Globalization;
+using ApiArtichaut.Client.Dtos;
 using ApiArtichaut.Dtos;
 using Newtonsoft.Json;
 
@@ -25,5 +26,25 @@ public class BookingsService
             .ToList();
 
         return ApiResult<List<BookingsResponse>>.Success(bookingsInPeriod);
+    }
+
+    /// <summary>
+    /// Creates a booking. The dates and the number of guests are checked before calling the API.
+    /// </summary>
+    public async Task<ApiResult<BookingsResponse>> CreateBookingAsync(BookingRequestDto request)
+    {
+        if (request.EndDate <= request.StartDate)
+        {
+            return ApiResult<BookingsResponse>.Failure(ApiError.BadRequest, "Start date must be before end date");
+        }
+
+        if (request.GuestCount < 1 || request.GuestCount > 3)
+        {
+            return ApiResult<BookingsResponse>.Failure(ApiError.BadRequest,
+                "Number of guests must be between 1 and 3");
+        }
+
+        ApiResult<BookingsResponse> result = await _api.PostAsync<BookingsResponse>("bookings", request);
+        return result;
     }
 }
