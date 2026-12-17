@@ -38,7 +38,7 @@ public class RoomsService
 
         // 3. ids of rooms already taken in that period
         var bookedRoomIds = bookingsResult.Value!
-            .Where(b => b.Status != "cancelled")
+            .Where(b => b.Status != "CANCELLED")
             .Select(b => b.RoomId)
             .ToHashSet();
 
