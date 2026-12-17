@@ -31,6 +31,7 @@ class Program
         bool running = true;
         while (running)
         {
+            Console.ForegroundColor = ConsoleColor.DarkMagenta;
             Console.Write("\nChoose next action: ");
             Console.Write("\n0. Quit ");
             Console.Write("\n1. Print room types ");
