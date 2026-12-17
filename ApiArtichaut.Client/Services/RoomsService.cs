@@ -16,29 +16,33 @@ public class RoomsService
         _bookings = bookings;
     }
     
-    // <summary>Gets every room from the API.</summary>
+    // <summary>
+    // Gets every room from the API
+    // </summary>
     public Task<ApiResult<List<RoomsResponse>>> GetAllRoomsAsync() =>
         _api.GetAsync<List<RoomsResponse>>("rooms");
 
-    /// <summary>Gets the rooms that are free for the whole period [startDate, endDate).</summary>
+    /// <summary>
+    /// Gets the rooms that are free for the whole period startDate, endDate
+    /// </summary>
     public async Task<ApiResult<List<RoomsResponse>>> GetRoomsByGivenPeriod(DateTime startDate, DateTime endDate)
     {
-        // 1. All rooms
+        // 1. all rooms
         var roomsResult = await GetAllRoomsAsync();
         if (!roomsResult.IsSuccess) return roomsResult;
 
-        // 2. Bookings that overlap the period
+        // 2. bookings that overlap the period
         var bookingsResult = await _bookings.GetBookingsByGivenPeriod(startDate, endDate);
         if (!bookingsResult.IsSuccess)
             return ApiResult<List<RoomsResponse>>.Failure(bookingsResult.Error);
 
-        // 3. IDs of rooms already taken in that period
+        // 3. ids of rooms already taken in that period
         var bookedRoomIds = bookingsResult.Value!
             .Where(b => b.Status != "cancelled")
             .Select(b => b.RoomId)
             .ToHashSet();
 
-        // 4. Keep rooms that are in service and not booked
+        // 4. keep rooms that are in service and not booked
         var freeRooms = roomsResult.Value!
             .Where(r => r.Available && !bookedRoomIds.Contains(r.Id))
             .ToList();
