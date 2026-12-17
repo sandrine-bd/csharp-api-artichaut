@@ -40,7 +40,10 @@ class Program
             Console.Write("\n5. Print bookings by given period");
             Console.Write("\n6. Create a booking");
             Console.Write("\nType number: ");
-            string input = Console.ReadLine() ?? "";
+            string? input = Console.ReadLine();
+
+            // Input closed (Ctrl+D): quit instead of asking forever
+            if (input is null) break;
 
             if (!int.TryParse(input, out int choice))
             {
@@ -239,7 +242,10 @@ class Program
         while (true)
         {
             Console.Write($"{label} (dd/MM/yyyy): ");
-            string input = Console.ReadLine() ?? "";
+            string? input = Console.ReadLine();
+
+            // Input closed (Ctrl+D): quit instead of asking forever
+            if (input is null) Environment.Exit(0);
 
             if (DateTime.TryParseExact(input.Trim(), formats, CultureInfo.InvariantCulture,
                     DateTimeStyles.None, out DateTime date))

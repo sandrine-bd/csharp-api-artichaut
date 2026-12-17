@@ -34,11 +34,11 @@ public class RoomsService
         // 2. bookings that overlap the period
         var bookingsResult = await _bookings.GetBookingsByGivenPeriod(startDate, endDate);
         if (!bookingsResult.IsSuccess)
-            return ApiResult<List<RoomsResponse>>.Failure(bookingsResult.Error);
+            return ApiResult<List<RoomsResponse>>.Failure(bookingsResult.Error, bookingsResult.Message);
 
         // 3. ids of rooms already taken in that period
         var bookedRoomIds = bookingsResult.Value!
-            .Where(b => b.Status != "cancelled")
+            .Where(b => b.Status != "CANCELLED")
             .Select(b => b.RoomId)
             .ToHashSet();
 
