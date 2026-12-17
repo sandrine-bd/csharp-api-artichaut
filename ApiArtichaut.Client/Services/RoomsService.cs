@@ -27,22 +27,26 @@ public class RoomsService
     /// </summary>
     public async Task<ApiResult<List<RoomsResponse>>> GetRoomsByGivenPeriod(DateTime startDate, DateTime endDate)
     {
-        // 1. all rooms
+        // reject periods where end date earlier than the start date 
+        if (endDate <= startDate)
+            return ApiResult<List<RoomsResponse>>.Failure(ApiError.InvalidPeriod);
+        
+        // all rooms
         var roomsResult = await GetAllRoomsAsync();
         if (!roomsResult.IsSuccess) return roomsResult;
 
-        // 2. bookings that overlap the period
+        // bookings that overlap the period
         var bookingsResult = await _bookings.GetBookingsByGivenPeriod(startDate, endDate);
         if (!bookingsResult.IsSuccess)
             return ApiResult<List<RoomsResponse>>.Failure(bookingsResult.Error, bookingsResult.Message);
 
-        // 3. ids of rooms already taken in that period
+        // ids of rooms already taken in that period
         var bookedRoomIds = bookingsResult.Value!
             .Where(b => b.Status != "CANCELLED")
             .Select(b => b.RoomId)
             .ToHashSet();
 
-        // 4. keep rooms that are in service and not booked
+        // keep rooms that are in service and not booked
         var freeRooms = roomsResult.Value!
             .Where(r => r.Available && !bookedRoomIds.Contains(r.Id))
             .ToList();

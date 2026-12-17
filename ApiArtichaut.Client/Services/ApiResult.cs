@@ -10,12 +10,13 @@ public enum ApiError
     EmptyResponse = 2,
     InvalidResponse = 3,
     Unknown = 4,
+    InvalidPeriod = 5,
     BadRequest = 400,
     Unauthorized = 401,
     Forbidden = 403,
     NotFound = 404,
     Conflict = 409,
-    ServerError = 500
+    ServerError = 500,
 }
 
 /// <summary>
