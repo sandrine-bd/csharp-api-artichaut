@@ -45,6 +45,7 @@ class Program
             if (!int.TryParse(input, out int choice))
             {
                 Console.WriteLine("Please enter a number.");
+                continue;
             }
             
             switch (choice)
