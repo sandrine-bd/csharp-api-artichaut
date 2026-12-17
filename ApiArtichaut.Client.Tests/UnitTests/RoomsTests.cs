@@ -20,7 +20,7 @@ public class RoomsTests
     ];
 
     private static RoomsService CreateService(FakeApiClient roomsApi, FakeApiClient bookingsApi) =>
-        new(roomsApi, new BookingsService(bookingsApi));
+        new(roomsApi, new BookingsService(bookingsApi, new Session()));
     
     
     [Fact]

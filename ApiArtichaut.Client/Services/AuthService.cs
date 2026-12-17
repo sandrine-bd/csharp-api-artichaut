@@ -8,10 +8,13 @@ namespace ApiArtichaut.Client.Services;
 public class AuthService
 {
     private readonly IApiClient _apiClient;
+    private readonly Session _session;
+    private static readonly TimeSpan TokenLifetime = TimeSpan.FromHours(24);
 
-    public AuthService(IApiClient apiClient)
+    public AuthService(IApiClient apiClient, Session session)
     {
         _apiClient = apiClient;
+        _session = session;
     }
 
     /// <summary>
@@ -31,6 +34,8 @@ public class AuthService
             Password = password
         };
 
+        DateTime loginTime = DateTime.UtcNow;
+        
         ApiResult<LoginResponseDto> result = await _apiClient.PostAsync<LoginResponseDto>(url, request);
 
         if (!result.IsSuccess) return result;
@@ -43,6 +48,7 @@ public class AuthService
         }
 
         _apiClient.SetBearerToken(token);
+        _session.Start(loginTime + TokenLifetime);
         return result;
     }
 }
