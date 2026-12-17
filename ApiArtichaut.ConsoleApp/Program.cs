@@ -26,13 +26,32 @@ class Program
         }
 
         Console.WriteLine($"Logged in as {login.Value.Role}");
+        
 
+        if (!await PrintRoomTypes(apiClient)) return 1;
+        if (!await PrintRooms(apiClient)) return 1;
+        if (!await PrintRoomsByGivenPeriod(apiClient)) return 1;
+        if (!await PrintBookings(apiClient)) return 1;
+        if (!await PrintBookingsByGivenPeriod(apiClient)) return 1;
+        
+        
+        return 0;
+    }
+
+    private static void PrintError(ApiError error, string? message)
+    {
+        string details = string.IsNullOrWhiteSpace(message) ? "" : $", {message}";
+        Console.WriteLine($"API error: {error}{details}");
+    }
+
+    private static async Task <bool> PrintRoomTypes(ApiClient apiClient)
+    {
         // all room types
         ApiResult<RoomTypeDto[]> result = await apiClient.GetAsync<RoomTypeDto[]>("room-types");
         if (result.Value is null)
         {
             PrintError(result.Error, result.Message);
-            return 1;
+            return false;
         }
 
         Console.WriteLine("\n---------------- Room types ----------------");
@@ -40,13 +59,17 @@ class Program
         {
             Console.WriteLine($"{roomTypeDto.Id} : {roomTypeDto.Title}");
         }
+        return true;
+    }
 
+    private static async Task<bool> PrintRooms(ApiClient apiClient)
+    {
         // all rooms
         ApiResult<List<RoomsResponse>> rooms = await apiClient.GetAsync<List<RoomsResponse>>("rooms");
         if (rooms.Value is null)
         {
             PrintError(rooms.Error, rooms.Message);
-            return 1;
+            return false;
         }
 
         Console.WriteLine("\n \n \n--------------------------------------- Rooms ---------------------------------------------");
@@ -54,7 +77,12 @@ class Program
         {
             Console.WriteLine($"Room {r.Number}; id {r.Id}; type {r.TypeId}; capacity {r.Capacity} people; price {r.Price}€");
         }
-        
+
+        return true;
+    }
+
+    private static async Task<bool> PrintRoomsByGivenPeriod(ApiClient apiClient)
+    {
         // rooms by given period 
         var bookingsService = new BookingsService(apiClient);           
         var roomsService = new RoomsService(apiClient, bookingsService);
@@ -66,7 +94,7 @@ class Program
         {
             string details = string.IsNullOrWhiteSpace(roomsByPeriod.Message) ? "" : $", {roomsByPeriod.Message}";
             Console.WriteLine($"API error: {roomsByPeriod.Error}{details}");
-            return 1;
+            return false;
         }
         
         Console.WriteLine($"\n------------------------------ Free rooms for {startDate:dd/MM/yyyy} → {endDate:dd/MM/yyyy} ------------------------------");
@@ -75,13 +103,19 @@ class Program
             Console.WriteLine($"Room {r.Number}; id {r.Id}; type {r.TypeId}; capacity {r.Capacity} people; price {r.Price}€");
         }
 
+        return true;
+    }
+
+    private static async Task<bool> PrintBookings(ApiClient apiClient)
+    {
         // all bookings
+        var bookingsService = new BookingsService(apiClient);           
         ApiResult<List<BookingsResponse>> bookings = await bookingsService.GetAllBookingsAsync();
         
         if (bookings.Value is null)
         {
             PrintError(bookings.Error, bookings.Message);
-            return 1;
+            return false;
         }
 
         Console.WriteLine("\n \n \n -------------------------------- Bookings ------------------------------------------");
@@ -89,15 +123,20 @@ class Program
         {
             Console.WriteLine($"#{b.Id}; room {b.RoomId}; from/to {b.StartDate:dd/MM/yyyy} → {b.EndDate:dd/MM/yyyy}; status - {b.Status}");
         }
-
+        return true;
+    }
+    
+    private static async Task<bool> PrintBookingsByGivenPeriod(ApiClient apiClient)
+    {
         // bookings by given period
         DateTime start = new DateTime(2026, 05, 16);
         DateTime end = new DateTime(2026, 05, 17);
+        var bookingsService = new BookingsService(apiClient);           
         ApiResult<List<BookingsResponse>> bookingsByPeriod = await bookingsService.GetBookingsByGivenPeriod(start, end);
         if (bookingsByPeriod.Value is null)
         {
             PrintError(bookingsByPeriod.Error, bookingsByPeriod.Message);
-            return 1;
+            return false;
         }
         
         Console.WriteLine("\n -------------------------------- Bookings by period --------------------------------");
@@ -107,13 +146,7 @@ class Program
         {
             Console.WriteLine($"#{b.Id}; room {b.RoomId}; from/to {b.StartDate:dd/MM/yyyy} → {b.EndDate:dd/MM/yyyy}; status - {b.Status}");
         }
-
-        return 0;
+        return true;
     }
 
-    private static void PrintError(ApiError error, string? message)
-    {
-        string details = string.IsNullOrWhiteSpace(message) ? "" : $", {message}";
-        Console.WriteLine($"API error: {error}{details}");
-    }
 }
