@@ -22,11 +22,15 @@ public class BookingsService
     public Task<ApiResult<List<BookingsResponse>>> GetAllBookingsAsync() =>
         _api.GetAsync<List<BookingsResponse>>("bookings");
 
+    
     /// <summary>
     /// Gets the bookings that overlap the period startDate, endDate
     /// </summary>
     public async Task<ApiResult<List<BookingsResponse>>> GetBookingsByGivenPeriod(DateTime startDate, DateTime endDate)
     {
+        if (endDate <= startDate)
+            return ApiResult<List<BookingsResponse>>.Failure(ApiError.InvalidPeriod, "Start date must be before end date");
+        
         var result = await GetAllBookingsAsync();
         if (!result.IsSuccess) return result;
 

@@ -35,7 +35,7 @@ public class BookingsResponse
     public List<Service> Services { get; set; }
 
     [JsonProperty("remarks")]
-    public string Remarks { get; set; }
+    public string? Remarks { get; set; }
 
     [JsonProperty("guestCount")]
     public int GuestCount { get; set; }

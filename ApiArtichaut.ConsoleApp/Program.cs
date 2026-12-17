@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using ApiArtichaut.Client.Dtos;
 using ApiArtichaut.Client.Services;
 using ApiArtichaut.Dtos;
@@ -43,6 +44,7 @@ class Program
             Console.Write("\n4. Print all bookings");
             Console.Write("\n5. Print bookings by given period");
             Console.Write("\n6. Create a booking");
+            Console.Write("\n7. Run unit tests");
             Console.Write("\nType number: ");
             string? input = Console.ReadLine();
 
@@ -88,6 +90,10 @@ class Program
                     await CreateBooking(bookingsService, email, start, end);
                     break;
                 }
+                case 7:
+                    Console.ForegroundColor = ConsoleColor.White;
+                    await RunUnitTests();
+                    break;
                 case 0:
                     running = false;            
                     break;
@@ -265,6 +271,29 @@ class Program
 
             Console.WriteLine("End date must be after start date.");
         }
+    }
+    
+    // unit tests
+    private static async Task RunUnitTests()
+    {
+        // solution folder
+        string testsDir = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../ApiArtichaut.Client.Tests"));
+
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        string dotnet = Path.Combine(home, ".dotnet", "dotnet");
+        if (!File.Exists(dotnet)) dotnet = "dotnet";
+
+        Console.WriteLine("\n---------------- Running unit tests ----------------");
+
+        using var process = Process.Start(new ProcessStartInfo
+        {
+            FileName = dotnet,
+            Arguments = "test --nologo --verbosity minimal",
+            WorkingDirectory = testsDir
+        })!;
+        await process.WaitForExitAsync();
+
+        Console.WriteLine(process.ExitCode == 0 ? "All tests passed" : "Tests failed or could not run");
     }
 
 }
