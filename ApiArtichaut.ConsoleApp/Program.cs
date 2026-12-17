@@ -28,55 +28,63 @@ class Program
 
         Console.WriteLine($"Logged in as {login.Value.Role}");
         
-        Console.Write("\nChoose next action: ");
-        Console.Write("\n1. Print room types ");
-        Console.Write("\n2. Print all rooms ");
-        Console.Write("\n3. Print rooms by given period");
-        Console.Write("\n4. Print all bookings");
-        Console.Write("\n5. Print bookings by given period");
-        Console.Write("\n6. Create a booking");
-        Console.Write("\nType number: ");
-        string input = Console.ReadLine() ?? "";
+        bool running = true;
+        while (running)
+        {
+            Console.Write("\nChoose next action: ");
+            Console.Write("\n0. Quit ");
+            Console.Write("\n1. Print room types ");
+            Console.Write("\n2. Print all rooms ");
+            Console.Write("\n3. Print rooms by given period");
+            Console.Write("\n4. Print all bookings");
+            Console.Write("\n5. Print bookings by given period");
+            Console.Write("\n6. Create a booking");
+            Console.Write("\nType number: ");
+            string input = Console.ReadLine() ?? "";
 
-        if (!int.TryParse(input, out int choice))
-        {
-            Console.WriteLine("Please enter a number.");
-        }
-        
-        switch (choice)
-        {
-            case 1:
-                if (!await PrintRoomTypes(apiClient)) return 1;
-                break;
-            case 2:
-                if (!await PrintRooms(apiClient)) return 1;
-                break;
-            case 3:
+            if (!int.TryParse(input, out int choice))
             {
-                Console.WriteLine("Ex. 16/05/2026 - 17/05/2026 ");
-                var (start, end) = ReadPeriod();
-                await PrintRoomsByGivenPeriod(apiClient, start, end);
-                break;
+                Console.WriteLine("Please enter a number.");
             }
-            case 4: 
-                if (!await PrintBookings(apiClient)) return 1;
-                break;
-            case 5:
+            
+            switch (choice)
             {
-                Console.WriteLine("Ex. 16/05/2026 - 17/05/2026 ");
-                var (start, end) = ReadPeriod();
-                await PrintBookingsByGivenPeriod(apiClient, start, end);
-                break;
+                case 1:
+                    if (!await PrintRoomTypes(apiClient)) return 1;
+                    break;
+                case 2:
+                    if (!await PrintRooms(apiClient)) return 1;
+                    break;
+                case 3:
+                {
+                    Console.WriteLine("Ex. 16/05/2026 - 17/05/2026 ");
+                    var (start, end) = ReadPeriod();
+                    await PrintRoomsByGivenPeriod(apiClient, start, end);
+                    break;
+                }
+                case 4: 
+                    if (!await PrintBookings(apiClient)) return 1;
+                    break;
+                case 5:
+                {
+                    Console.WriteLine("Ex. 16/05/2026 - 17/05/2026 ");
+                    var (start, end) = ReadPeriod();
+                    await PrintBookingsByGivenPeriod(apiClient, start, end);
+                    break;
+                }
+                case 6:
+                {
+                    var (start, end) = ReadPeriod();
+                    await CreateBooking(apiClient, email, start, end);
+                    break;
+                }
+                case 0:
+                    running = false;            
+                    break;
+                default:
+                    Console.WriteLine("Invalid choice");
+                    break;
             }
-            case 6:
-            {
-                var (start, end) = ReadPeriod();
-                if (!await CreateBooking(apiClient, email, start, end)) return 1;
-                break;
-            }
-            default:
-                Console.WriteLine("Invalid choice");
-                break;
         }
         
         return 0;
