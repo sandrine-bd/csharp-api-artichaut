@@ -27,13 +27,38 @@ class Program
 
         Console.WriteLine($"Logged in as {login.Value.Role}");
         
+        Console.Write("\nChoose next action: ");
+        Console.Write("\n1. Print room types ");
+        Console.Write("\n2. Print all rooms ");
+        Console.Write("\n3. Print rooms by given period");
+        Console.Write("\n4. Print all bookings");
+        Console.Write("\n5. Print bookings by given period");
+        Console.Write("\nType number: ");
+        string input = Console.ReadLine() ?? "";
 
-        if (!await PrintRoomTypes(apiClient)) return 1;
-        if (!await PrintRooms(apiClient)) return 1;
-        if (!await PrintRoomsByGivenPeriod(apiClient)) return 1;
-        if (!await PrintBookings(apiClient)) return 1;
-        if (!await PrintBookingsByGivenPeriod(apiClient)) return 1;
+        if (!int.TryParse(input, out int choice))
+        {
+            Console.WriteLine("Please enter a number.");
+        }
         
+        switch (choice)
+        {
+            case 1:
+                if (!await PrintRoomTypes(apiClient)) return 1;
+                break;
+            case 2:
+                if (!await PrintRooms(apiClient)) return 1;
+                break;
+            case 3: 
+                if (!await PrintRoomsByGivenPeriod(apiClient)) return 1;
+                break;
+            case 4: 
+                if (!await PrintBookings(apiClient)) return 1;
+                break;
+            case 5: 
+                if (!await PrintBookingsByGivenPeriod(apiClient)) return 1;
+                break;
+        }
         
         return 0;
     }
