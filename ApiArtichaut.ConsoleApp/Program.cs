@@ -13,6 +13,7 @@ class Program
         ApiClient apiClient = new ApiClient(httpClient);
         AuthService authService = new AuthService(apiClient);
 
+        Console.ForegroundColor = ConsoleColor.Blue;
         Console.Write("Email: ");
         string email = Console.ReadLine() ?? "";
         Console.Write("Password: ");
@@ -42,6 +43,8 @@ class Program
             Console.Write("\n6. Create a booking");
             Console.Write("\nType number: ");
             string? input = Console.ReadLine();
+
+            Console.ForegroundColor = ConsoleColor.Green;
 
             // Input closed (Ctrl+D): quit instead of asking forever
             if (input is null) break;
@@ -129,7 +132,7 @@ class Program
             return false;
         }
 
-        Console.WriteLine("\n \n \n--------------------------------------- Rooms ---------------------------------------------");
+        Console.WriteLine("\n --------------------------------------- Rooms ---------------------------------------------");
         foreach (RoomsResponse r in rooms.Value)
         {
             Console.WriteLine($"Room {r.Number}; id {r.Id}; type {r.TypeId}; capacity {r.Capacity} people; price {r.Price}€");
@@ -175,7 +178,7 @@ class Program
             return false;
         }
 
-        Console.WriteLine("\n \n \n -------------------------------- Bookings ------------------------------------------");
+        Console.WriteLine("\n -------------------------------- Bookings ------------------------------------------");
         foreach (BookingsResponse b in bookings.Value)
         {
             Console.WriteLine($"#{b.Id}; room {b.RoomId}; from/to {b.StartDate:dd/MM/yyyy} → {b.EndDate:dd/MM/yyyy}; status - {b.Status}");
