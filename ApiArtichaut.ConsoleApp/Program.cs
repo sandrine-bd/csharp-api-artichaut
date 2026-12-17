@@ -1,6 +1,7 @@
 using ApiArtichaut.Client.Dtos;
 using ApiArtichaut.Client.Services;
 using ApiArtichaut.Dtos;
+using System.Globalization;
 
 namespace ApiArtichaut.ConsoleApp;
 
@@ -49,14 +50,25 @@ class Program
             case 2:
                 if (!await PrintRooms(apiClient)) return 1;
                 break;
-            case 3: 
-                if (!await PrintRoomsByGivenPeriod(apiClient)) return 1;
+            case 3:
+            {
+                Console.WriteLine("Ex. 16/05/2026 - 17/05/2026 ");
+                var (start, end) = ReadPeriod();
+                await PrintRoomsByGivenPeriod(apiClient, start, end);
                 break;
+            }
             case 4: 
                 if (!await PrintBookings(apiClient)) return 1;
                 break;
-            case 5: 
-                if (!await PrintBookingsByGivenPeriod(apiClient)) return 1;
+            case 5:
+            {
+                Console.WriteLine("Ex. 16/05/2026 - 17/05/2026 ");
+                var (start, end) = ReadPeriod();
+                await PrintBookingsByGivenPeriod(apiClient, start, end);
+                break;
+            }
+            default:
+                Console.WriteLine("Invalid choice");
                 break;
         }
         
@@ -68,10 +80,10 @@ class Program
         string details = string.IsNullOrWhiteSpace(message) ? "" : $", {message}";
         Console.WriteLine($"API error: {error}{details}");
     }
-
+    
+    // all room types
     private static async Task <bool> PrintRoomTypes(ApiClient apiClient)
     {
-        // all room types
         ApiResult<RoomTypeDto[]> result = await apiClient.GetAsync<RoomTypeDto[]>("room-types");
         if (result.Value is null)
         {
@@ -87,9 +99,9 @@ class Program
         return true;
     }
 
+    // all rooms
     private static async Task<bool> PrintRooms(ApiClient apiClient)
     {
-        // all rooms
         ApiResult<List<RoomsResponse>> rooms = await apiClient.GetAsync<List<RoomsResponse>>("rooms");
         if (rooms.Value is null)
         {
@@ -106,13 +118,13 @@ class Program
         return true;
     }
 
-    private static async Task<bool> PrintRoomsByGivenPeriod(ApiClient apiClient)
+    // rooms by given period 
+    private static async Task<bool> PrintRoomsByGivenPeriod(ApiClient apiClient, DateTime startDate, DateTime endDate)
     {
-        // rooms by given period 
         var bookingsService = new BookingsService(apiClient);           
         var roomsService = new RoomsService(apiClient, bookingsService);
-        DateTime startDate = new DateTime(2026, 05, 16);   
-        DateTime endDate   = new DateTime(2026, 05, 17);
+        // DateTime startDate = new DateTime(2026, 05, 16);   
+        // DateTime endDate   = new DateTime(2026, 05, 17);
         ApiResult<List<RoomsResponse>> roomsByPeriod = await roomsService.GetRoomsByGivenPeriod(startDate, endDate);
         
         if (roomsByPeriod.Value is null)
@@ -131,9 +143,9 @@ class Program
         return true;
     }
 
+    // all bookings
     private static async Task<bool> PrintBookings(ApiClient apiClient)
     {
-        // all bookings
         var bookingsService = new BookingsService(apiClient);           
         ApiResult<List<BookingsResponse>> bookings = await bookingsService.GetAllBookingsAsync();
         
@@ -151,11 +163,11 @@ class Program
         return true;
     }
     
-    private static async Task<bool> PrintBookingsByGivenPeriod(ApiClient apiClient)
+    // bookings by given period
+    private static async Task<bool> PrintBookingsByGivenPeriod(ApiClient apiClient,  DateTime start, DateTime end)
     {
-        // bookings by given period
-        DateTime start = new DateTime(2026, 05, 16);
-        DateTime end = new DateTime(2026, 05, 17);
+        // DateTime start = new DateTime(2026, 05, 16);
+        // DateTime end = new DateTime(2026, 05, 17);
         var bookingsService = new BookingsService(apiClient);           
         ApiResult<List<BookingsResponse>> bookingsByPeriod = await bookingsService.GetBookingsByGivenPeriod(start, end);
         if (bookingsByPeriod.Value is null)
@@ -172,6 +184,40 @@ class Program
             Console.WriteLine($"#{b.Id}; room {b.RoomId}; from/to {b.StartDate:dd/MM/yyyy} → {b.EndDate:dd/MM/yyyy}; status - {b.Status}");
         }
         return true;
+    }
+    
+    // transform string in date format
+    private static DateTime ReadDate(string label)
+    {
+        string[] formats = { "dd/MM/yyyy", "d/M/yyyy", "yyyy, MM, dd", "yyyy, M, d", "yyyy-MM-dd" };
+
+        while (true)
+        {
+            Console.Write($"{label} (dd/MM/yyyy): ");
+            string input = Console.ReadLine() ?? "";
+
+            if (DateTime.TryParseExact(input.Trim(), formats, CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out DateTime date))
+            {
+                return date;
+            }
+
+            Console.WriteLine("Invalid date, try again (example: 16/05/2026).");
+        }
+    }
+
+    // asks for start and end, and makes sure end is after start
+    private static (DateTime Start, DateTime End) ReadPeriod()
+    {
+        while (true)
+        {
+            DateTime start = ReadDate("Start date");
+            DateTime end = ReadDate("End date");
+
+            if (end > start) return (start, end);
+
+            Console.WriteLine("End date must be after start date.");
+        }
     }
 
 }

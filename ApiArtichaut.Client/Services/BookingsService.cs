@@ -10,11 +10,15 @@ public class BookingsService
 
     public BookingsService(IApiClient api) => _api = api;
     
-    /// <summary>Gets every booking from the API.</summary>
+    /// <summary>
+    /// Gets every booking from the API
+    /// </summary>
     public Task<ApiResult<List<BookingsResponse>>> GetAllBookingsAsync() =>
         _api.GetAsync<List<BookingsResponse>>("bookings");
 
-    /// <summary>Gets the bookings that overlap the period [startDate, endDate).</summary>
+    /// <summary>
+    /// Gets the bookings that overlap the period startDate, endDate
+    /// </summary>
     public async Task<ApiResult<List<BookingsResponse>>> GetBookingsByGivenPeriod(DateTime startDate, DateTime endDate)
     {
         var result = await GetAllBookingsAsync();
