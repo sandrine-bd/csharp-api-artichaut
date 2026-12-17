@@ -8,8 +8,13 @@ namespace ApiArtichaut.Client.Services;
 public class BookingsService
 {
     private readonly IApiClient _api;
+    private readonly Session _session;
 
-    public BookingsService(IApiClient api) => _api = api;
+    public BookingsService(IApiClient api, Session session)
+    {
+        _api = api;
+        _session = session;
+    }
     
     /// <summary>
     /// Gets every booking from the API
@@ -41,6 +46,11 @@ public class BookingsService
     /// </summary>
     public async Task<ApiResult<BookingsResponse>> CreateBookingAsync(BookingRequestDto request)
     {
+        if (!_session.IsActive)
+        {
+            return ApiResult<BookingsResponse>.Failure(ApiError.Unauthorized, "Session expired, please log in again.");
+        }
+        
         if (request.EndDate <= request.StartDate)
         {
             return ApiResult<BookingsResponse>.Failure(ApiError.BadRequest, "Start date must be before end date");

@@ -20,8 +20,7 @@ public class RoomsTests
     ];
 
     private static RoomsService CreateService(FakeApiClient roomsApi, FakeApiClient bookingsApi) =>
-        new(roomsApi, new BookingsService(bookingsApi));
-    
+        new(roomsApi, new BookingsService(bookingsApi, new Session()));
     
     [Fact]
     public async Task GetAllRooms_Returns_All_Rooms_And_Calls_Rooms_Url()

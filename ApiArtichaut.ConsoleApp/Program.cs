@@ -10,10 +10,12 @@ class Program
 {
     static async Task<int> Main(string[] args)
     {
+        Session session = new Session();
         using HttpClient httpClient = new HttpClient() { Timeout = TimeSpan.FromSeconds(10), BaseAddress = new Uri("http://localhost:8080/api/") };
         ApiClient apiClient = new ApiClient(httpClient);
-        AuthService authService = new AuthService(apiClient);
-
+        AuthService authService = new AuthService(apiClient, session);
+        BookingsService bookingsService = new BookingsService(apiClient, session);
+        
         Console.ForegroundColor = ConsoleColor.Blue;
         Console.Write("Email: ");
         string email = Console.ReadLine() ?? "";
@@ -69,23 +71,23 @@ class Program
                 {
                     Console.WriteLine("Ex. 16/05/2026 - 17/05/2026 ");
                     var (start, end) = ReadPeriod();
-                    await PrintRoomsByGivenPeriod(apiClient, start, end);
+                    await PrintRoomsByGivenPeriod(apiClient, bookingsService, start, end);
                     break;
                 }
                 case 4: 
-                    if (!await PrintBookings(apiClient)) return 1;
+                    if (!await PrintBookings(bookingsService)) return 1;
                     break;
                 case 5:
                 {
                     Console.WriteLine("Ex. 16/05/2026 - 17/05/2026 ");
                     var (start, end) = ReadPeriod();
-                    await PrintBookingsByGivenPeriod(apiClient, start, end);
+                    await PrintBookingsByGivenPeriod(bookingsService, start, end);
                     break;
                 }
                 case 6:
                 {
                     var (start, end) = ReadPeriod();
-                    await CreateBooking(apiClient, email, start, end);
+                    await CreateBooking(bookingsService, email, start, end);
                     break;
                 }
                 case 7:
@@ -101,6 +103,7 @@ class Program
             }
         }
         
+        Console.ResetColor();
         return 0;
     }
 
@@ -148,18 +151,14 @@ class Program
     }
 
     // rooms by given period 
-    private static async Task<bool> PrintRoomsByGivenPeriod(ApiClient apiClient, DateTime startDate, DateTime endDate)
+    private static async Task<bool> PrintRoomsByGivenPeriod(ApiClient apiClient, BookingsService bookingsService, DateTime startDate, DateTime endDate)
     {
-        var bookingsService = new BookingsService(apiClient);           
         var roomsService = new RoomsService(apiClient, bookingsService);
-        // DateTime startDate = new DateTime(2026, 05, 16);   
-        // DateTime endDate   = new DateTime(2026, 05, 17);
         ApiResult<List<RoomsResponse>> roomsByPeriod = await roomsService.GetRoomsByGivenPeriod(startDate, endDate);
         
         if (roomsByPeriod.Value is null)
         {
-            string details = string.IsNullOrWhiteSpace(roomsByPeriod.Message) ? "" : $", {roomsByPeriod.Message}";
-            Console.WriteLine($"API error: {roomsByPeriod.Error}{details}");
+            PrintError(roomsByPeriod.Error, roomsByPeriod.Message);
             return false;
         }
         
@@ -173,9 +172,8 @@ class Program
     }
 
     // all bookings
-    private static async Task<bool> PrintBookings(ApiClient apiClient)
+    private static async Task<bool> PrintBookings(BookingsService bookingsService)
     {
-        var bookingsService = new BookingsService(apiClient);           
         ApiResult<List<BookingsResponse>> bookings = await bookingsService.GetAllBookingsAsync();
         
         if (bookings.Value is null)
@@ -193,11 +191,8 @@ class Program
     }
     
     // bookings by given period
-    private static async Task<bool> PrintBookingsByGivenPeriod(ApiClient apiClient,  DateTime start, DateTime end)
+    private static async Task<bool> PrintBookingsByGivenPeriod(BookingsService bookingsService, DateTime start, DateTime end)
     {
-        // DateTime start = new DateTime(2026, 05, 16);
-        // DateTime end = new DateTime(2026, 05, 17);
-        var bookingsService = new BookingsService(apiClient);           
         ApiResult<List<BookingsResponse>> bookingsByPeriod = await bookingsService.GetBookingsByGivenPeriod(start, end);
         if (bookingsByPeriod.Value is null)
         {
@@ -206,8 +201,7 @@ class Program
         }
         
         Console.WriteLine("\n -------------------------------- Bookings by period --------------------------------");
-
-        Console.WriteLine("\n---------------- Bookings by period ----------------");
+        
         foreach (BookingsResponse b in bookingsByPeriod.Value)
         {
             Console.WriteLine($"#{b.Id}; room {b.RoomId}; from/to {b.StartDate:dd/MM/yyyy} → {b.EndDate:dd/MM/yyyy}; status - {b.Status}");
@@ -216,10 +210,8 @@ class Program
     }
     
     // create a booking
-    private static async Task<bool> CreateBooking(ApiClient apiClient, string email, DateTime start, DateTime end)
+    private static async Task<bool> CreateBooking(BookingsService bookingsService, string email, DateTime start, DateTime end)
     {
-        var bookingsService = new BookingsService(apiClient);
-
         BookingRequestDto request = new BookingRequestDto
         {
             StartDate = DateOnly.FromDateTime(start),
