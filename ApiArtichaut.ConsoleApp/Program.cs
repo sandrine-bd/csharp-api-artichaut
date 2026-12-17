@@ -49,22 +49,42 @@ class Program
             return 1;
         }
 
-        Console.WriteLine("\n---------------- Rooms ----------------");
+        Console.WriteLine("\n \n \n--------------------------------------- Rooms ---------------------------------------------");
         foreach (RoomsResponse r in rooms.Value)
+        {
+            Console.WriteLine($"Room {r.Number}; id {r.Id}; type {r.TypeId}; capacity {r.Capacity} people; price {r.Price}€");
+        }
+        
+        // rooms by given period 
+        var bookingsService = new BookingsService(apiClient);           
+        var roomsService = new RoomsService(apiClient, bookingsService);
+        DateTime startDate = new DateTime(2026, 05, 16);   
+        DateTime endDate   = new DateTime(2026, 05, 17);
+        ApiResult<List<RoomsResponse>> roomsByPeriod = await roomsService.GetRoomsByGivenPeriod(startDate, endDate);
+        
+        if (roomsByPeriod.Value is null)
+        {
+            string details = string.IsNullOrWhiteSpace(roomsByPeriod.Message) ? "" : $", {roomsByPeriod.Message}";
+            Console.WriteLine($"API error: {roomsByPeriod.Error}{details}");
+            return 1;
+        }
+        
+        Console.WriteLine($"\n------------------------------ Free rooms for {startDate:dd/MM/yyyy} → {endDate:dd/MM/yyyy} ------------------------------");
+        foreach (RoomsResponse r in roomsByPeriod.Value)
         {
             Console.WriteLine($"Room {r.Number}; id {r.Id}; type {r.TypeId}; capacity {r.Capacity} people; price {r.Price}€");
         }
 
         // all bookings
-        var bookingsService = new BookingsService(apiClient);
         ApiResult<List<BookingsResponse>> bookings = await bookingsService.GetAllBookingsAsync();
+        
         if (bookings.Value is null)
         {
             PrintError(bookings.Error, bookings.Message);
             return 1;
         }
 
-        Console.WriteLine("\n---------------- Bookings ----------------");
+        Console.WriteLine("\n \n \n -------------------------------- Bookings ------------------------------------------");
         foreach (BookingsResponse b in bookings.Value)
         {
             Console.WriteLine($"#{b.Id}; room {b.RoomId}; from/to {b.StartDate:dd/MM/yyyy} → {b.EndDate:dd/MM/yyyy}; status - {b.Status}");
@@ -79,6 +99,8 @@ class Program
             PrintError(bookingsByPeriod.Error, bookingsByPeriod.Message);
             return 1;
         }
+        
+        Console.WriteLine("\n -------------------------------- Bookings by period --------------------------------");
 
         Console.WriteLine("\n---------------- Bookings by period ----------------");
         foreach (BookingsResponse b in bookingsByPeriod.Value)
