@@ -20,7 +20,7 @@ public class BookingsResponseDto
     public DateTime EndDate { get; set; }
 
     [JsonProperty("roomTypeName")]
-    public string RoomTypeName { get; set; }
+    public string? RoomTypeName { get; set; }
 
     [JsonProperty("roomUnitPrice")]
     public double RoomUnitPrice { get; set; }
@@ -32,7 +32,7 @@ public class BookingsResponseDto
     public double RoomTotalPrice { get; set; }
 
     [JsonProperty("services")]
-    public List<Service> Services { get; set; }
+    public List<Service>? Services { get; set; }
 
     [JsonProperty("remarks")]
     public string? Remarks { get; set; }
@@ -47,7 +47,7 @@ public class BookingsResponseDto
     public double Discount { get; set; }
 
     [JsonProperty("status")]
-    public string Status { get; set; }
+    public string? Status { get; set; }
 
     [JsonProperty("createdAt")]
     public DateTime CreatedAt { get; set; }
@@ -59,7 +59,7 @@ public class BookingsResponseDto
 public class Service
 {
     [JsonProperty("name")]
-    public string Name { get; set; }
+    public string? Name { get; set; }
 
     [JsonProperty("unitPrice")]
     public double UnitPrice { get; set; }
@@ -74,6 +74,6 @@ public class Service
     public double Total { get; set; }
 
     [JsonProperty("pricingType")]
-    public string PricingType { get; set; }
+    public string? PricingType { get; set; }
 }
 
