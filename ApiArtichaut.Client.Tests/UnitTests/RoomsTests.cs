@@ -16,7 +16,7 @@ public class RoomsTests
     // Room 1 is booked 16/05 → 17/05
     private static List<BookingsResponseDto> SampleBookings() =>
     [
-        new() { Id = 6, RoomId = 1, StartDate = new DateTime(2026, 5, 16), EndDate = new DateTime(2026, 5, 17), Status = "CONFIRMED" }
+        new() { Id = 6, RoomId = 1, StartDate = new DateOnly(2026, 5, 16), EndDate = new DateOnly(2026, 5, 17), Status = BookingStatus.Confirmed }
     ];
 
     private static RoomsService CreateService(FakeApiClient roomsApi, FakeApiClient bookingsApi) =>
@@ -37,7 +37,7 @@ public class RoomsTests
     public async Task GetRoomsByGivenPeriod_Excludes_Booked_And_Unavailable_Rooms()
     {
         var service = CreateService(new FakeApiClient(SampleRooms()), new FakeApiClient(SampleBookings()));
-        var result = await service.GetRoomsByGivenPeriod(new DateTime(2026, 5, 16), new DateTime(2026, 5, 17));
+        var result = await service.GetRoomsByGivenPeriod(new DateOnly(2026, 5, 16), new DateOnly(2026, 5, 17));
         var room = Assert.Single(result.Value!);   // 101 booked, 103 unavailable
         
         Assert.Equal(102, room.Number);
@@ -48,7 +48,7 @@ public class RoomsTests
     {
         var failing = new FakeApiClient(null, ApiError.Network);
         var service = CreateService(failing, failing);
-        var result = await service.GetRoomsByGivenPeriod(new DateTime(2026, 5, 16), new DateTime(2026, 5, 17));
+        var result = await service.GetRoomsByGivenPeriod(new DateOnly(2026, 5, 16), new DateOnly(2026, 5, 17));
 
         Assert.Null(result.Value);
         Assert.Equal(ApiError.Network, result.Error);
@@ -58,7 +58,7 @@ public class RoomsTests
     public async Task GetRoomsByGivenPeriod_EndBeforeStart_Returns_InvalidPeriod()
     {
         var service = CreateService(new FakeApiClient(SampleRooms()), new FakeApiClient(SampleBookings()));
-        var result = await service.GetRoomsByGivenPeriod(new DateTime(2026, 5, 16), new DateTime(2026, 5, 14));
+        var result = await service.GetRoomsByGivenPeriod(new DateOnly(2026, 5, 16), new DateOnly(2026, 5, 14));
 
         Assert.Null(result.Value);
         Assert.Equal(ApiError.InvalidPeriod, result.Error);

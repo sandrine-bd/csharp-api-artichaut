@@ -126,17 +126,17 @@ public class BookingsTests
     }
 
     // 16/05/2026 → 18/05/2026
-    private static readonly DateTime Start = new(2026, 5, 16);
-    private static readonly DateTime End   = new(2026, 5, 18);
+    private static readonly DateOnly Start = new(2026, 5, 16);
+    private static readonly DateOnly End   = new(2026, 5, 18);
 
     private static List<BookingsResponseDto> SampleBookings() =>
     [
-        new() { Id = 1, RoomId = 1, StartDate = new DateTime(2026, 5, 10), EndDate = new DateTime(2026, 5, 12), Status = "COMPLETED" }, // before → excluded
-        new() { Id = 2, RoomId = 2, StartDate = new DateTime(2026, 5, 15), EndDate = new DateTime(2026, 5, 17), Status = "CONFIRMED" }, // overlaps start → included
-        new() { Id = 3, RoomId = 3, StartDate = new DateTime(2026, 5, 17), EndDate = new DateTime(2026, 5, 20), Status = "CONFIRMED" }, // overlaps end → included
-        new() { Id = 4, RoomId = 4, StartDate = new DateTime(2026, 5, 14), EndDate = new DateTime(2026, 5, 16), Status = "CONFIRMED" }, // checks out on start day → excluded
-        new() { Id = 5, RoomId = 5, StartDate = new DateTime(2026, 5, 18), EndDate = new DateTime(2026, 5, 20), Status = "PENDING" },   // checks in on end day → excluded
-        new() { Id = 6, RoomId = 6, StartDate = new DateTime(2026, 5, 10), EndDate = new DateTime(2026, 5, 25), Status = "CONFIRMED" }  // covers whole period → included
+        new() { Id = 1, RoomId = 1, StartDate = new DateOnly(2026, 5, 10), EndDate = new DateOnly(2026, 5, 12), Status = BookingStatus.Completed }, // before → excluded
+        new() { Id = 2, RoomId = 2, StartDate = new DateOnly(2026, 5, 15), EndDate = new DateOnly(2026, 5, 17), Status = BookingStatus.Confirmed }, // overlaps start → included
+        new() { Id = 3, RoomId = 3, StartDate = new DateOnly(2026, 5, 17), EndDate = new DateOnly(2026, 5, 20), Status = BookingStatus.Confirmed }, // overlaps end → included
+        new() { Id = 4, RoomId = 4, StartDate = new DateOnly(2026, 5, 14), EndDate = new DateOnly(2026, 5, 16), Status = BookingStatus.Confirmed }, // checks out on start day → excluded
+        new() { Id = 5, RoomId = 5, StartDate = new DateOnly(2026, 5, 18), EndDate = new DateOnly(2026, 5, 20), Status = BookingStatus.Pending },   // checks in on end day → excluded
+        new() { Id = 6, RoomId = 6, StartDate = new DateOnly(2026, 5, 10), EndDate = new DateOnly(2026, 5, 25), Status = BookingStatus.Confirmed }  // covers whole period → included
     ];
 
     [Fact]

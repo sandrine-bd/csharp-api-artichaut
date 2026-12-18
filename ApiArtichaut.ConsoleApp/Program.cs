@@ -152,7 +152,7 @@ class Program
     }
 
     // rooms by given period 
-    private static async Task<bool> PrintRoomsByGivenPeriod(ApiClient apiClient, BookingsService bookingsService, DateTime startDate, DateTime endDate)
+    private static async Task<bool> PrintRoomsByGivenPeriod(ApiClient apiClient, BookingsService bookingsService, DateOnly startDate, DateOnly endDate)
     {
         var roomsService = new RoomsService(apiClient, bookingsService);
         ApiResult<List<RoomsResponseDto>> roomsByPeriod = await roomsService.GetRoomsByGivenPeriod(startDate, endDate);
@@ -192,7 +192,7 @@ class Program
     }
     
     // bookings by given period
-    private static async Task<bool> PrintBookingsByGivenPeriod(BookingsService bookingsService, DateTime start, DateTime end)
+    private static async Task<bool> PrintBookingsByGivenPeriod(BookingsService bookingsService, DateOnly start, DateOnly end)
     {
         ApiResult<List<BookingsResponseDto>> bookingsByPeriod = await bookingsService.GetBookingsByGivenPeriod(start, end);
         if (bookingsByPeriod.Value is null)
@@ -211,21 +211,21 @@ class Program
     }
     
     // create a booking
-    private static async Task<bool> CreateBooking(ApiClient apiClient, BookingsService bookingsService, LoginResponseDto user, string email, DateTime start, DateTime end)
+    private static async Task<bool> CreateBooking(ApiClient apiClient, BookingsService bookingsService, LoginResponseDto user, string email, DateOnly start, DateOnly end)
     {
         // Show the room types so the user knows which number to type
         if (!await PrintRoomTypes(apiClient)) return false;
 
         BookingRequestDto request = new BookingRequestDto
         {
-            StartDate = DateOnly.FromDateTime(start),
-            EndDate = DateOnly.FromDateTime(end),
+            StartDate = start,
+            EndDate = end,
             RoomTypeId = ReadInt("Room type", 1, 3),
             GuestCount = ReadInt("Guests", 1, 3),
             FirstName = ReadText("First name", user.FirstName),
             LastName = ReadText("Last name", user.LastName),
             Email = ReadText("Email", email),
-            Birthdate = DateOnly.FromDateTime(ReadDate("Birthdate")),
+            Birthdate = ReadDate("Birthdate"),
         };
         
         ApiResult<BookingsResponseDto> booking = await bookingsService.CreateBookingAsync(request);
@@ -241,7 +241,7 @@ class Program
     }
     
     // transform string in date format
-    private static DateTime ReadDate(string label)
+    private static DateOnly ReadDate(string label)
     {
         string[] formats = { "dd/MM/yyyy", "d/M/yyyy", "yyyy, MM, dd", "yyyy, M, d", "yyyy-MM-dd" };
 
@@ -253,8 +253,8 @@ class Program
             // Input closed (Ctrl+D): quit instead of asking forever
             if (input is null) Environment.Exit(0);
 
-            if (DateTime.TryParseExact(input.Trim(), formats, CultureInfo.InvariantCulture,
-                    DateTimeStyles.None, out DateTime date))
+            if (DateOnly.TryParseExact(input.Trim(), formats, CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out DateOnly date))
             {
                 return date;
             }
@@ -310,12 +310,12 @@ class Program
     }
 
     // asks for start and end, and makes sure end is after start
-    private static (DateTime Start, DateTime End) ReadPeriod()
+    private static (DateOnly Start, DateOnly End) ReadPeriod()
     {
         while (true)
         {
-            DateTime start = ReadDate("Start date");
-            DateTime end = ReadDate("End date");
+            DateOnly start = ReadDate("Start date");
+            DateOnly end = ReadDate("End date");
 
             if (end > start) return (start, end);
 
