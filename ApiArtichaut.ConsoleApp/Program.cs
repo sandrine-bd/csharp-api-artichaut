@@ -3,6 +3,7 @@ using ApiArtichaut.Client.Dtos;
 using ApiArtichaut.Client.Services;
 using ApiArtichaut.Dtos;
 using System.Globalization;
+using System.Text;
 
 namespace ApiArtichaut.ConsoleApp;
 
@@ -20,11 +21,7 @@ class Program
         Console.Write("Email: ");
         string email = Console.ReadLine() ?? "";
         Console.Write("Password: ");
-        string password = "";
-        ConsoleKeyInfo key;
-        while ((key = Console.ReadKey(true)).Key != ConsoleKey.Enter)
-            password += key.KeyChar;
-        Console.WriteLine();
+        string password = ReadPassword();
 
         // On success, the API client sends the token with every following request
         ApiResult<LoginResponseDto> login = await authService.LoginAsync(email, password);
@@ -326,6 +323,32 @@ class Program
         }
     }
     
+    // reads a password without showing it; Backspace removes the last character
+    private static string ReadPassword()
+    {
+        // Input from a file or a script, not a keyboard: ReadKey would fail, so read the line
+        if (Console.IsInputRedirected) return Console.ReadLine() ?? "";
+
+        StringBuilder password = new StringBuilder();
+        while (true)
+        {
+            ConsoleKeyInfo key = Console.ReadKey(intercept: true);
+            if (key.Key == ConsoleKey.Enter) break;
+
+            if (key.Key == ConsoleKey.Backspace)
+            {
+                if (password.Length > 0) password.Length--;
+                continue;
+            }
+
+            // Ignore keys that are not characters (arrows, Tab, Escape...)
+            if (!char.IsControl(key.KeyChar)) password.Append(key.KeyChar);
+        }
+
+        Console.WriteLine();
+        return password.ToString();
+    }
+
     // unit tests
     private static async Task RunUnitTests()
     {
