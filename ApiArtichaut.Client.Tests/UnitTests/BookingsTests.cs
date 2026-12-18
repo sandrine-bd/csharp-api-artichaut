@@ -13,11 +13,19 @@ public class BookingsTests
         EndDate = new DateOnly(2026, 12, 22),
         GuestCount = 3,
         RoomTypeId = 2,
-        FirstName = "Esther",
-        LastName = "Herbert",
-        Email = "guest@example.com",
+        FirstName = "FirstName",
+        LastName = "LastName",
+        Email = "email@example.com",
         Birthdate = new DateOnly(2000, 12, 20)
     };
+    
+    // Service with a session valid for one hour, so only the request is checked
+    private static BookingsService CreateActiveService(FakeApiClient api)
+    {
+        var session = new Session();
+        session.Start(DateTime.UtcNow.AddHours(1));
+        return new BookingsService(api, session);
+    }
 
     [Fact]
     public async Task CreateBooking_SessionNotStarted_Returns_Unauthorized()
@@ -49,14 +57,72 @@ public class BookingsTests
     public async Task CreateBooking_SessionActive_Calls_Bookings_Url()
     {
         var api = new FakeApiClient(new BookingsResponse { Id = 1 });
-        var session = new Session();
-        session.Start(DateTime.UtcNow.AddHours(1));
-        var service = new BookingsService(api, session);
+        var service = CreateActiveService(api);
         
         var result = await service.CreateBookingAsync(SampleRequest());
-
+        
         Assert.Equal(ApiError.None, result.Error);
         Assert.Equal("bookings", api.LastUrl);
+    }
+
+    [Fact]
+    public async Task CreateBooking_EmptyFirstName_Returns_BadRequest()
+    {
+        var api = new FakeApiClient(new BookingsResponse { Id = 1 });
+        var service = CreateActiveService(api);
+
+        var request = SampleRequest();
+        request.FirstName = "";
+        
+        var result = await service.CreateBookingAsync(request);
+        
+        Assert.Equal(ApiError.BadRequest, result.Error);
+        Assert.Null(api.LastUrl);
+    }
+    
+    [Fact]
+    public async Task CreateBooking_EmailWithoutAt_Returns_BadRequest()
+    {
+        var api = new FakeApiClient(new BookingsResponse { Id = 1 });
+        var service = CreateActiveService(api);
+
+        var request = SampleRequest();
+        request.Email = "email.example.com";
+        
+        var result = await service.CreateBookingAsync(request);
+        
+        Assert.Equal(ApiError.BadRequest, result.Error);
+        Assert.Null(api.LastUrl);
+    }
+    
+    [Fact]
+    public async Task CreateBooking_BirthdateToday_Returns_BadRequest()
+    {
+        var api = new FakeApiClient(new BookingsResponse { Id = 1 });
+        var service = CreateActiveService(api);
+
+        var request = SampleRequest();
+        request.Birthdate = DateOnly.FromDateTime(DateTime.Today);
+        
+        var result = await service.CreateBookingAsync(request);
+        
+        Assert.Equal(ApiError.BadRequest, result.Error);
+        Assert.Null(api.LastUrl);
+    }
+    
+    [Fact]
+    public async Task CreateBooking_InvalidRoomType_Returns_BadRequest()
+    {
+        var api = new FakeApiClient(new BookingsResponse { Id = 1 });
+        var service = CreateActiveService(api);
+
+        var request = SampleRequest();
+        request.RoomTypeId = 0;
+        
+        var result = await service.CreateBookingAsync(request);
+        
+        Assert.Equal(ApiError.BadRequest, result.Error);
+        Assert.Null(api.LastUrl);
     }
 
     // 16/05/2026 → 18/05/2026

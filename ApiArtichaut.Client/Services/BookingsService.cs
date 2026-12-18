@@ -53,13 +53,33 @@ public class BookingsService
         
         if (request.EndDate <= request.StartDate)
         {
-            return ApiResult<BookingsResponse>.Failure(ApiError.BadRequest, "Start date must be before end date");
+            return ApiResult<BookingsResponse>.Failure(ApiError.InvalidPeriod, "Start date must be before end date");
         }
 
         if (request.GuestCount < 1 || request.GuestCount > 3)
         {
             return ApiResult<BookingsResponse>.Failure(ApiError.BadRequest,
                 "Number of guests must be between 1 and 3");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.FirstName) || string.IsNullOrWhiteSpace(request.LastName))
+        {
+            return ApiResult<BookingsResponse>.Failure(ApiError.BadRequest, "First name and last name must be provided");
+        }
+
+        if (string.IsNullOrWhiteSpace(request.Email) || !request.Email.Contains('@'))
+        {
+            return ApiResult<BookingsResponse>.Failure(ApiError.BadRequest, "Invalid email address");
+        }
+
+        if (request.Birthdate >= DateOnly.FromDateTime(DateTime.Today))
+        {
+            return ApiResult<BookingsResponse>.Failure(ApiError.BadRequest, "Birthdate must be in the past");
+        }
+
+        if (request.RoomTypeId <= 0)
+        {
+            return ApiResult<BookingsResponse>.Failure(ApiError.BadRequest, "Invalid room type");
         }
 
         ApiResult<BookingsResponse> result = await _api.PostAsync<BookingsResponse>("bookings", request);
