@@ -20,7 +20,11 @@ class Program
         Console.Write("Email: ");
         string email = Console.ReadLine() ?? "";
         Console.Write("Password: ");
-        string password = Console.ReadLine() ?? "";
+        string password = "";
+        ConsoleKeyInfo key;
+        while ((key = Console.ReadKey(true)).Key != ConsoleKey.Enter)
+            password += key.KeyChar;
+        Console.WriteLine();
 
         // On success, the API client sends the token with every following request
         ApiResult<LoginResponseDto> login = await authService.LoginAsync(email, password);
@@ -69,7 +73,7 @@ class Program
                     break;
                 case 3:
                 {
-                    Console.WriteLine("Ex. 16/05/2026 - 17/05/2026 ");
+                    Console.WriteLine("\nEx. 16/05/2026 - 17/05/2026 ");
                     var (start, end) = ReadPeriod();
                     await PrintRoomsByGivenPeriod(apiClient, bookingsService, start, end);
                     break;
@@ -134,7 +138,7 @@ class Program
     // all rooms
     private static async Task<bool> PrintRooms(ApiClient apiClient)
     {
-        ApiResult<List<RoomsResponse>> rooms = await apiClient.GetAsync<List<RoomsResponse>>("rooms");
+        ApiResult<List<RoomsResponseDto>> rooms = await apiClient.GetAsync<List<RoomsResponseDto>>("rooms");
         if (rooms.Value is null)
         {
             PrintError(rooms.Error, rooms.Message);
@@ -142,7 +146,7 @@ class Program
         }
 
         Console.WriteLine("\n --------------------------------------- Rooms ---------------------------------------------");
-        foreach (RoomsResponse r in rooms.Value)
+        foreach (RoomsResponseDto r in rooms.Value)
         {
             Console.WriteLine($"Room {r.Number}; id {r.Id}; type {r.TypeId}; capacity {r.Capacity} people; price {r.Price}€");
         }
@@ -154,7 +158,7 @@ class Program
     private static async Task<bool> PrintRoomsByGivenPeriod(ApiClient apiClient, BookingsService bookingsService, DateTime startDate, DateTime endDate)
     {
         var roomsService = new RoomsService(apiClient, bookingsService);
-        ApiResult<List<RoomsResponse>> roomsByPeriod = await roomsService.GetRoomsByGivenPeriod(startDate, endDate);
+        ApiResult<List<RoomsResponseDto>> roomsByPeriod = await roomsService.GetRoomsByGivenPeriod(startDate, endDate);
         
         if (roomsByPeriod.Value is null)
         {
@@ -163,7 +167,7 @@ class Program
         }
         
         Console.WriteLine($"\n------------------------------ Free rooms for {startDate:dd/MM/yyyy} → {endDate:dd/MM/yyyy} ------------------------------");
-        foreach (RoomsResponse r in roomsByPeriod.Value)
+        foreach (RoomsResponseDto r in roomsByPeriod.Value)
         {
             Console.WriteLine($"Room {r.Number}; id {r.Id}; type {r.TypeId}; capacity {r.Capacity} people; price {r.Price}€");
         }
@@ -174,7 +178,7 @@ class Program
     // all bookings
     private static async Task<bool> PrintBookings(BookingsService bookingsService)
     {
-        ApiResult<List<BookingsResponse>> bookings = await bookingsService.GetAllBookingsAsync();
+        ApiResult<List<BookingsResponseDto>> bookings = await bookingsService.GetAllBookingsAsync();
         
         if (bookings.Value is null)
         {
@@ -183,7 +187,7 @@ class Program
         }
 
         Console.WriteLine("\n -------------------------------- Bookings ------------------------------------------");
-        foreach (BookingsResponse b in bookings.Value)
+        foreach (BookingsResponseDto b in bookings.Value)
         {
             Console.WriteLine($"#{b.Id}; room {b.RoomId}; from/to {b.StartDate:dd/MM/yyyy} → {b.EndDate:dd/MM/yyyy}; status - {b.Status}");
         }
@@ -193,7 +197,7 @@ class Program
     // bookings by given period
     private static async Task<bool> PrintBookingsByGivenPeriod(BookingsService bookingsService, DateTime start, DateTime end)
     {
-        ApiResult<List<BookingsResponse>> bookingsByPeriod = await bookingsService.GetBookingsByGivenPeriod(start, end);
+        ApiResult<List<BookingsResponseDto>> bookingsByPeriod = await bookingsService.GetBookingsByGivenPeriod(start, end);
         if (bookingsByPeriod.Value is null)
         {
             PrintError(bookingsByPeriod.Error, bookingsByPeriod.Message);
@@ -202,7 +206,7 @@ class Program
         
         Console.WriteLine("\n -------------------------------- Bookings by period --------------------------------");
         
-        foreach (BookingsResponse b in bookingsByPeriod.Value)
+        foreach (BookingsResponseDto b in bookingsByPeriod.Value)
         {
             Console.WriteLine($"#{b.Id}; room {b.RoomId}; from/to {b.StartDate:dd/MM/yyyy} → {b.EndDate:dd/MM/yyyy}; status - {b.Status}");
         }
@@ -227,7 +231,7 @@ class Program
             Birthdate = DateOnly.FromDateTime(ReadDate("Birthdate")),
         };
         
-        ApiResult<BookingsResponse> booking = await bookingsService.CreateBookingAsync(request);
+        ApiResult<BookingsResponseDto> booking = await bookingsService.CreateBookingAsync(request);
 
         if (booking.Value is null)
         {

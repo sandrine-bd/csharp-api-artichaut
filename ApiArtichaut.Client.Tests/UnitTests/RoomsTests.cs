@@ -7,14 +7,14 @@ namespace ApiArtichaut.Client.Tests.UnitTests;
 
 public class RoomsTests
 {
-    private static List<RoomsResponse> SampleRooms() =>
+    private static List<RoomsResponseDto> SampleRooms() =>
     [
         new() { Id = 1, Number = 101, Capacity = 2, Price = 70, Available = true },
         new() { Id = 2, Number = 102, Capacity = 2, Price = 70, Available = true },
         new() { Id = 7, Number = 103, Capacity = 2, Price = 70, Available = false }
     ];
     // Room 1 is booked 16/05 → 17/05
-    private static List<BookingsResponse> SampleBookings() =>
+    private static List<BookingsResponseDto> SampleBookings() =>
     [
         new() { Id = 6, RoomId = 1, StartDate = new DateTime(2026, 5, 16), EndDate = new DateTime(2026, 5, 17), Status = "CONFIRMED" }
     ];

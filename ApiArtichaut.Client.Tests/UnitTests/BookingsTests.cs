@@ -30,7 +30,7 @@ public class BookingsTests
     [Fact]
     public async Task CreateBooking_SessionNotStarted_Returns_Unauthorized()
     {
-        var api = new FakeApiClient(new BookingsResponse { Id = 1 });
+        var api = new FakeApiClient(new BookingsResponseDto { Id = 1 });
         var service = new BookingsService(api, new Session());
         
         var result = await service.CreateBookingAsync(SampleRequest());
@@ -42,7 +42,7 @@ public class BookingsTests
     [Fact]
     public async Task CreateBooking_SessionExpired_Returns_Unauthorized()
     {
-        var api = new FakeApiClient(new BookingsResponse { Id = 1 });
+        var api = new FakeApiClient(new BookingsResponseDto { Id = 1 });
         var session = new Session();
         session.Start(DateTime.UtcNow.AddMinutes(-1));
         var service = new BookingsService(api, session);
@@ -56,7 +56,7 @@ public class BookingsTests
     [Fact]
     public async Task CreateBooking_SessionActive_Calls_Bookings_Url()
     {
-        var api = new FakeApiClient(new BookingsResponse { Id = 1 });
+        var api = new FakeApiClient(new BookingsResponseDto { Id = 1 });
         var service = CreateActiveService(api);
         
         var result = await service.CreateBookingAsync(SampleRequest());
@@ -68,7 +68,7 @@ public class BookingsTests
     [Fact]
     public async Task CreateBooking_EmptyFirstName_Returns_BadRequest()
     {
-        var api = new FakeApiClient(new BookingsResponse { Id = 1 });
+        var api = new FakeApiClient(new BookingsResponseDto { Id = 1 });
         var service = CreateActiveService(api);
 
         var request = SampleRequest();
@@ -83,7 +83,7 @@ public class BookingsTests
     [Fact]
     public async Task CreateBooking_EmailWithoutAt_Returns_BadRequest()
     {
-        var api = new FakeApiClient(new BookingsResponse { Id = 1 });
+        var api = new FakeApiClient(new BookingsResponseDto { Id = 1 });
         var service = CreateActiveService(api);
 
         var request = SampleRequest();
@@ -98,7 +98,7 @@ public class BookingsTests
     [Fact]
     public async Task CreateBooking_BirthdateToday_Returns_BadRequest()
     {
-        var api = new FakeApiClient(new BookingsResponse { Id = 1 });
+        var api = new FakeApiClient(new BookingsResponseDto { Id = 1 });
         var service = CreateActiveService(api);
 
         var request = SampleRequest();
@@ -113,7 +113,7 @@ public class BookingsTests
     [Fact]
     public async Task CreateBooking_InvalidRoomType_Returns_BadRequest()
     {
-        var api = new FakeApiClient(new BookingsResponse { Id = 1 });
+        var api = new FakeApiClient(new BookingsResponseDto { Id = 1 });
         var service = CreateActiveService(api);
 
         var request = SampleRequest();
@@ -129,7 +129,7 @@ public class BookingsTests
     private static readonly DateTime Start = new(2026, 5, 16);
     private static readonly DateTime End   = new(2026, 5, 18);
 
-    private static List<BookingsResponse> SampleBookings() =>
+    private static List<BookingsResponseDto> SampleBookings() =>
     [
         new() { Id = 1, RoomId = 1, StartDate = new DateTime(2026, 5, 10), EndDate = new DateTime(2026, 5, 12), Status = "COMPLETED" }, // before → excluded
         new() { Id = 2, RoomId = 2, StartDate = new DateTime(2026, 5, 15), EndDate = new DateTime(2026, 5, 17), Status = "CONFIRMED" }, // overlaps start → included
@@ -173,7 +173,7 @@ public class BookingsTests
     [Fact]
     public async Task GetBookingsByGivenPeriod_No_Bookings_Returns_Empty_List()
     {
-        var service = new BookingsService(new FakeApiClient(new List<BookingsResponse>()), new Session());
+        var service = new BookingsService(new FakeApiClient(new List<BookingsResponseDto>()), new Session());
         var result = await service.GetBookingsByGivenPeriod(Start, End);
 
         Assert.NotNull(result.Value);
