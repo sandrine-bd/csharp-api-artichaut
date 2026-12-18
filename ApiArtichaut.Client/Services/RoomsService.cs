@@ -19,17 +19,17 @@ public class RoomsService
     // <summary>
     // Gets every room from the API
     // </summary>
-    public Task<ApiResult<List<RoomsResponse>>> GetAllRoomsAsync() =>
-        _api.GetAsync<List<RoomsResponse>>("rooms");
+    public Task<ApiResult<List<RoomsResponseDto>>> GetAllRoomsAsync() =>
+        _api.GetAsync<List<RoomsResponseDto>>("rooms");
 
     /// <summary>
     /// Gets the rooms that are free for the whole period startDate, endDate
     /// </summary>
-    public async Task<ApiResult<List<RoomsResponse>>> GetRoomsByGivenPeriod(DateTime startDate, DateTime endDate)
+    public async Task<ApiResult<List<RoomsResponseDto>>> GetRoomsByGivenPeriod(DateTime startDate, DateTime endDate)
     {
         // reject periods where end date earlier than the start date 
         if (endDate <= startDate)
-            return ApiResult<List<RoomsResponse>>.Failure(ApiError.InvalidPeriod);
+            return ApiResult<List<RoomsResponseDto>>.Failure(ApiError.InvalidPeriod);
         
         // all rooms
         var roomsResult = await GetAllRoomsAsync();
@@ -38,19 +38,19 @@ public class RoomsService
         // bookings that overlap the period
         var bookingsResult = await _bookings.GetBookingsByGivenPeriod(startDate, endDate);
         if (!bookingsResult.IsSuccess)
-            return ApiResult<List<RoomsResponse>>.Failure(bookingsResult.Error, bookingsResult.Message);
+            return ApiResult<List<RoomsResponseDto>>.Failure(bookingsResult.Error, bookingsResult.Message);
 
         // ids of rooms already taken in that period
         var bookedRoomIds = bookingsResult.Value!
             .Where(b => b.Status != "CANCELLED")
             .Select(b => b.RoomId)
-            .ToHashSet();
+            .ToHashSet(); // list of unique int values
 
         // keep rooms that are in service and not booked
         var freeRooms = roomsResult.Value!
             .Where(r => r.Available && !bookedRoomIds.Contains(r.Id))
             .ToList();
 
-        return ApiResult<List<RoomsResponse>>.Success(freeRooms);
+        return ApiResult<List<RoomsResponseDto>>.Success(freeRooms);
     }
 }

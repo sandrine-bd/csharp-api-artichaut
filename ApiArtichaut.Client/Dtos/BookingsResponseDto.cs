@@ -2,7 +2,7 @@ using Newtonsoft.Json;
 
 namespace ApiArtichaut.Dtos;
 
-public class BookingsResponse
+public class BookingsResponseDto
 {
     [JsonProperty("id")]
     public int Id { get; set; }
