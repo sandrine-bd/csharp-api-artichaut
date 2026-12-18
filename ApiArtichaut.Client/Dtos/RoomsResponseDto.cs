@@ -14,13 +14,13 @@ public class RoomsResponseDto
     public int TypeId { get; set; }
 
     [JsonProperty("price")]
-    public double Price { get; set; }
+    public decimal Price { get; set; }
 
     [JsonProperty("capacity")]
     public int Capacity { get; set; }
 
     [JsonProperty("discount")]
-    public double Discount { get; set; }
+    public decimal Discount { get; set; }
 
     [JsonProperty("available")]
     public bool Available { get; set; }

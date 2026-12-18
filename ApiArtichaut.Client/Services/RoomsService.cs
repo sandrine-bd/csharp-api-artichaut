@@ -25,7 +25,7 @@ public class RoomsService
     /// <summary>
     /// Gets the rooms that are free for the whole period startDate, endDate
     /// </summary>
-    public async Task<ApiResult<List<RoomsResponseDto>>> GetRoomsByGivenPeriod(DateTime startDate, DateTime endDate)
+    public async Task<ApiResult<List<RoomsResponseDto>>> GetRoomsByGivenPeriod(DateOnly startDate, DateOnly endDate)
     {
         // reject periods where end date earlier than the start date 
         if (endDate <= startDate)
@@ -42,7 +42,7 @@ public class RoomsService
 
         // ids of rooms already taken in that period
         var bookedRoomIds = bookingsResult.Value!
-            .Where(b => b.Status != "CANCELLED")
+            .Where(b => b.Status != BookingStatus.Cancelled)
             .Select(b => b.RoomId)
             .ToHashSet(); // list of unique int values
 
