@@ -87,7 +87,7 @@ class Program
                 case 6:
                 {
                     var (start, end) = ReadPeriod();
-                    await CreateBooking(bookingsService, email, start, end);
+                    await CreateBooking(apiClient, bookingsService, login.Value, email, start, end);
                     break;
                 }
                 case 7:
@@ -210,18 +210,21 @@ class Program
     }
     
     // create a booking
-    private static async Task<bool> CreateBooking(BookingsService bookingsService, string email, DateTime start, DateTime end)
+    private static async Task<bool> CreateBooking(ApiClient apiClient, BookingsService bookingsService, LoginResponseDto user, string email, DateTime start, DateTime end)
     {
+        // Show the room types so the user knows which number to type
+        if (!await PrintRoomTypes(apiClient)) return false;
+
         BookingRequestDto request = new BookingRequestDto
         {
             StartDate = DateOnly.FromDateTime(start),
             EndDate = DateOnly.FromDateTime(end),
-            GuestCount = 2,
-            RoomTypeId = 1,
-            FirstName = "Sandrine",
-            LastName = "Barrucand",
-            Email = email,
-            Birthdate = new DateOnly(1990, 1, 1)
+            RoomTypeId = ReadInt("Room type", 1, 3),
+            GuestCount = ReadInt("Guests", 1, 3),
+            FirstName = ReadText("First name", user.FirstName),
+            LastName = ReadText("Last name", user.LastName),
+            Email = ReadText("Email", email),
+            Birthdate = DateOnly.FromDateTime(ReadDate("Birthdate")),
         };
         
         ApiResult<BookingsResponse> booking = await bookingsService.CreateBookingAsync(request);
@@ -256,6 +259,52 @@ class Program
             }
 
             Console.WriteLine("Invalid date, try again (example: 16/05/2026).");
+        }
+    }
+
+    // asks for a text; Enter alone keeps the default value
+    private static string ReadText(string label, string? defaultValue = "")
+    {
+        while (true)
+        {
+            string hint = string.IsNullOrEmpty(defaultValue) ? "" : $" [{defaultValue}]";
+            Console.Write($"{label}{hint}: ");
+            string? input = Console.ReadLine();
+            
+            if (input is null) Environment.Exit(0);
+            
+            string value = input.Trim();
+            if (value != "") 
+            {
+                return value;
+            }
+
+            if (!string.IsNullOrEmpty(defaultValue))
+            {
+                return defaultValue;
+            }
+            
+            Console.WriteLine("This field is required.");
+        }
+    }
+
+    // asks for a whole number between min and max (both included)
+    private static int ReadInt(string label, int min, int max)
+    {
+        while (true)
+        {
+            Console.Write($"{label} ({min}-{max}): ");
+            string? input = Console.ReadLine();
+
+            // Input closed (Ctrl+D): quit instead of asking forever
+            if (input is null) Environment.Exit(0);
+
+            if (int.TryParse(input.Trim(), out int value) && value >= min && value <= max)
+            {
+                return value;
+            }
+
+            Console.WriteLine($"Please enter a number between {min} and {max}.");
         }
     }
 
